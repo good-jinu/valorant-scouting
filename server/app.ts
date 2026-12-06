@@ -1,0 +1,41 @@
+import { and, eq } from 'drizzle-orm'
+import { Hono } from 'hono'
+import type { Context } from 'hono'
+import { DATASET, JSON_VIEWS } from './bundle.ts'
+import { db } from './db/client.ts'
+import { artifacts } from './db/schema.ts'
+
+export const api = new Hono()
+
+const MAP_NAME = /^[a-z]+$/
+
+function sendArtifact(c: Context, name: string) {
+  const row = db
+    .select()
+    .from(artifacts)
+    .where(and(eq(artifacts.dataset, DATASET), eq(artifacts.name, name)))
+    .get()
+  if (!row) return c.json({ error: 'no analysis data loaded. Put analysis-bundle.json in data/ and restart.' }, 404)
+  c.header('Cache-Control', 'no-cache')
+  return c.body(new Uint8Array(row.body), 200, { 'Content-Type': row.contentType })
+}
+
+api.get('/api/health', (c) => c.json({ ok: true, dataset: DATASET }))
+
+api.get('/api/analysis/positions/:map', (c) => {
+  const map = c.req.param('map')
+  if (!MAP_NAME.test(map)) return c.json({ error: 'bad map name' }, 400)
+  return sendArtifact(c, `positions/${map}`)
+})
+
+api.get('/api/analysis/:view', (c) => {
+  const view = c.req.param('view')
+  if (!(JSON_VIEWS as readonly string[]).includes(view)) return c.json({ error: `unknown view: ${view}` }, 404)
+  return sendArtifact(c, view)
+})
+
+api.get('/api/radar/:file', (c) => {
+  const match = /^([a-z]+)\.png$/.exec(c.req.param('file'))
+  if (!match) return c.json({ error: 'bad radar name' }, 400)
+  return sendArtifact(c, `radar/${match[1]}.png`)
+})
