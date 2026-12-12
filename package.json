@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "db:generate": "drizzle-kit generate",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "mcp:setup": "node scripts/mcp-setup.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

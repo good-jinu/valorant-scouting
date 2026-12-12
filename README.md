@@ -31,7 +31,13 @@ If you are developing a production application, we recommend enabling type-aware
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
 
-## Analysis (Cloud9 VALORANT data)
+## Opponent scouting
+
+The Analysis tab opens a team, map and side scouting report. It shows sentinel deployable cast locations, observed round frequencies and sample sizes; select Cloud9 for self-scouting. The radar image requires access to valorant-api.com. Cast locations are not confirmed placements, and incomplete position coverage can undercount occurrences.
+
+Install Node dependencies with `npm install`. Install Python 3 and the `zstd` executable, then obtain the licensed [GRID starter data](https://github.com/cloud9esports/stl-hackathon-2026-grid-starter) separately. Set `STL_DATA_DIR` to its root and run `python3 pipeline/ingest.py`; start the app with `npm run dev`. See [pipeline/README.md](pipeline/README.md) for options, methodology and important limitations. The import replaces the local scouting tables. Do not commit or redistribute GRID data or the derived database; check the GRID license for permitted uses.
+
+## Legacy analysis (Cloud9 VALORANT data)
 
 The **Analysis** tab shows aggregates computed in `cloud9-hackathon`: overview, team win rates, economy and loadouts, map positions, skill usage, and agent stats.
 
@@ -70,3 +76,30 @@ Edit `server/db/schema.ts`, then run `npm run db:generate`. Migrations are appli
 | `DB_PATH` | `data/app.db` | SQLite file (its folder also holds `analysis-bundle.json`) |
 | `PORT` | `8787` | Listen port |
 | `HOST` | `127.0.0.1` | Bind address |
+
+## AI tools and YouTrack (MCP)
+
+Planning lives in YouTrack. AI coding tools reach it through YouTrack's MCP server (`<youtrack-url>/mcp`). Tokens stay out of the repo: you keep yours in `.env`, and a script writes each tool's local config from it.
+
+1. Create a permanent token in YouTrack (Profile > Account Security > New token, scope **YouTrack**).
+2. Fill in `.env`:
+
+   ```bash
+   cp .env.example .env   # then set YOUTRACK_URL and YOUTRACK_TOKEN
+   ```
+
+3. Write the configs, and check the connection:
+
+   ```bash
+   npm run mcp:setup -- --check
+   ```
+
+| Tool | Config written | Notes |
+| --- | --- | --- |
+| Claude Code | `.mcp.json` | Approve the project server when asked |
+| Junie | `.junie/mcp/mcp.json` | Approve it in `/mcp` if it shows "Approval required" |
+| Cursor | `.cursor/mcp.json` | |
+| VS Code | `.vscode/mcp.json` | |
+| JetBrains Air | not written | Air reads only `~/.jetbrains/mcp/mcp.json`; the script prints the entry to add |
+
+All of these files are git-ignored because they contain the token. Run the script again after you change `.env`; it replaces only the `youtrack` entry and keeps any other servers in those files.

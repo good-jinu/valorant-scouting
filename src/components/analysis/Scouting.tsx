@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react'
+import { fetchMaps } from '../../api/valorant'
+import { useFetch } from '../../hooks/useFetch'
+import { ErrorMessage, Loading } from '../Status'
+import { mapName } from './labels'
+import { MapHeatmap } from './MapHeatmap'
+import { Card } from './ui'
+
+type Side = 'all' | 'attacker' | 'defender'
+type Options = { teams: { id: string; name: string }[]; maps: string[] }
+type Insight = {
+  ability: string
+  player: string
+  agent: string
+  cellX: number
+  cellY: number
+  rounds: number
+  matches: number
+  casts: number
+  grid: number[][]
+}
+type Report = { team: string; map: string; side: Side; rounds: number; matches: number; insights: Insight[] }
+type State<T> = { status: 'loading' } | { status: 'error'; error: Error } | { status: 'success'; data: T }
+
+function useLocalFetch<T>(url: string): State<T> {
+  const [state, setState] = useState<State<T>>({ status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(url, { signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json()
+        if (!response.ok) throw new Error(body?.error ?? `HTTP ${response.status}`)
+        return body as T
+      })
+      .then((data) => setState({ status: 'success', data }))
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) })
+      })
+    return () => controller.abort()
+  }, [url])
+
+  return state
+}
+
+export function ScoutingPanel() {
+  const options = useLocalFetch<Options>('/api/scouting/options')
+  const [team, setTeam] = useState('')
+  const [map, setMap] = useState('')
+  const [side, setSide] = useState<Side>('all')
+
+  if (options.status === 'loading') return <Loading />
+  if (options.status === 'error') return <ErrorMessage error={options.error} />
+  if (!options.data.teams.length || !options.data.maps.length) return <p className="status">No teams or maps are available for scouting.</p>
+
+  const currentTeam = team || options.data.teams[0].id
+  const currentMap = map || options.data.maps[0]
+  const query = new URLSearchParams({ team: currentTeam, map: currentMap, side }).toString()
+
+  return (
+    <div className="analysis">
+      <Card title="Opponent scouting" note="Choose a team, map and side to explore recurring sentinel deployable cast locations.">
+        <div className="toolbar">
+          <label>Team <select className="select" value={currentTeam} onChange={(e) => setTeam(e.target.value)}>
+            {options.data.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></label>
+          <label>Map <select className="select" value={currentMap} onChange={(e) => setMap(e.target.value)}>
+            {options.data.maps.map((name) => <option key={name} value={name}>{mapName(name)}</option>)}
+          </select></label>
+          <label>Side <select className="select" value={side} onChange={(e) => setSide(e.target.value as Side)}>
+            <option value="all">All sides</option>
+            <option value="attacker">Attack</option>
+            <option value="defender">Defense</option>
+          </select></label>
+        </div>
+      </Card>
+      <ScoutingReport key={query} query={query} />
+    </div>
+  )
+}
+
+function ScoutingReport({ query }: { query: string }) {
+  const state = useLocalFetch<Report>(`/api/scouting/report?${query}`)
+  const maps = useFetch('valorant:maps', fetchMaps)
+  const [selected, setSelected] = useState(0)
+
+  if (state.status === 'loading') return <Loading />
+  if (state.status === 'error') return <ErrorMessage error={state.error} />
+
+  const report = state.data
+  const insight = report.insights[selected]
+  const radar = maps.status === 'success' ? maps.data.find((item) => item.displayName.toLowerCase() === report.map)?.displayIcon : null
+  return (
+    <>
+      <Card title="Report sample">
+        <p>{report.rounds.toLocaleString()} eligible rounds · {report.matches.toLocaleString()} matches</p>
+        {report.rounds < 10 && <p className="hint">Low sample: fewer than 10 eligible rounds. Interpret frequencies cautiously.</p>}
+        <p className="hint">Locations show where the player stood when casting, not where the ability was placed or landed. Frequencies use all selected team rounds, including rounds where the player or agent may not have played.</p>
+        <p className="hint">Only matched casts with reliable position samples are included; missing data can make frequencies lower than actual use. Results exclude ambiguous sessions and may not cover all matches.</p>
+      </Card>
+      {!insight ? <p className="status">No scouting insights for these filters.</p> : (
+        <div className="split">
+          <Card title={`${mapName(report.map)}: cast location`} note="Brightness indicates casts in each grid cell for the selected insight.">
+            {radar ? <MapHeatmap map={report.map} imageUrl={radar} layers={[{ key: 'casts', label: 'Casts', color: [240, 80, 80], grid: insight.grid }]} /> : <p className="hint">Map image unavailable. The map service requires an internet connection.</p>}
+          </Card>
+          <Card title="Scouting insight" note="Each insight represents one ability, player, agent and grid cell.">
+            <p>{insight.player} ({insight.agent}) cast {insight.ability} in this grid cell in {insight.rounds} of {report.rounds} selected team rounds.</p>
+            <label>Insight <select className="select" value={selected} onChange={(e) => setSelected(Number(e.target.value))}>
+              {report.insights.map((item, index) => (
+                <option key={`${item.ability}:${item.player}:${item.agent}:${item.cellX}:${item.cellY}`} value={index}>
+                  {item.player} · {item.agent} · {item.ability} · cell {item.cellX}, {item.cellY}
+                </option>
+              ))}
+            </select></label>
+            <dl className="stat-list">
+              <dt>Frequency per eligible round</dt>
+              <dd>{report.rounds ? `${(100 * insight.rounds / report.rounds).toFixed(1)}%` : 'N/A'} ({insight.rounds.toLocaleString()} / {report.rounds.toLocaleString()} rounds)</dd>
+              <dt>Matches with this insight</dt><dd>{insight.matches.toLocaleString()}</dd>
+              <dt>Casts</dt><dd>{insight.casts.toLocaleString()}</dd>
+            </dl>
+          </Card>
+        </div>
+      )}
+    </>
+  )
+}

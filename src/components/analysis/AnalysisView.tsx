@@ -5,12 +5,14 @@ import { AgentsPanel } from './Agents'
 import { EconomyPanel } from './Economy'
 import { OverviewPanel } from './Overview'
 import { PositionsPanel } from './Positions'
+import { ScoutingPanel } from './Scouting'
 import { SkillsPanel } from './Skills'
 import { TeamsPanel } from './Teams'
 import { Chips } from './ui'
 
 // Sub-navigation for the analysis of Cloud9's VALORANT data (from cloud9-hackathon).
 const SECTIONS = {
+  scouting: { label: 'Opponent scouting', View: ScoutingPanel },
   overview: { label: 'Overview', View: OverviewPanel },
   teams: { label: 'Teams', View: TeamsPanel },
   economy: { label: 'Economy', View: EconomyPanel },
@@ -22,7 +24,7 @@ const SECTIONS = {
 type SectionId = keyof typeof SECTIONS
 
 export function AnalysisView() {
-  const [section, setSection] = useState<SectionId>('overview')
+  const [section, setSection] = useState<SectionId>('scouting')
   const { View } = SECTIONS[section]
   const ids = Object.keys(SECTIONS) as SectionId[]
   const meta = useFetch('analysis:meta', fetchMeta)
@@ -33,12 +35,12 @@ export function AnalysisView() {
         <div>
           <h2>Cloud9 VALORANT analysis</h2>
           <p>
-            {meta.status === 'success'
+            {section === 'scouting' ? 'Opponent and self-scouting from event-level data' : meta.status === 'success'
               ? `${meta.data.games.toLocaleString()} games · ${meta.data.rounds.toLocaleString()} rounds · ${meta.data.positions.toLocaleString()} position events`
               : 'Aggregates from cloud9-hackathon'}
           </p>
         </div>
-        {meta.status === 'success' && (
+        {section !== 'scouting' && meta.status === 'success' && (
           <span className="page-meta">
             Generated {meta.data.generated_at.slice(0, 10)} · GRID license, local use only
           </span>

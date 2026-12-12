@@ -26,3 +26,8 @@ dist-ssr
 # Local data and secrets (never commit)
 /data
 .env
+
+# AI tool MCP configs: written by `npm run mcp:setup` and hold the YouTrack token
+.mcp.json
+.junie/mcp/mcp.json
+.cursor/mcp.json

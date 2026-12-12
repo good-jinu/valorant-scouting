@@ -14,16 +14,18 @@ export function MapHeatmap({
   map,
   layers,
   sharedScale = false,
+  imageUrl,
 }: {
   map: string
   layers: HeatLayer[]
   // Use one brightness scale for all layers (for direct comparison) instead of one per layer.
   sharedScale?: boolean
+  imageUrl?: string
 }) {
   const shared = sharedScale ? Math.max(1, ...layers.flatMap((l) => l.grid.flat())) : undefined
   return (
     <div className="heat">
-      <img src={radarUrl(map)} alt={`${map} radar`} draggable={false} />
+      <img src={imageUrl ?? radarUrl(map)} alt={`${map} radar`} draggable={false} />
       {layers.map((layer) => (
         <HeatCanvas key={layer.key} grid={layer.grid} color={layer.color} max={shared} />
       ))}

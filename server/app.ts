@@ -4,8 +4,10 @@ import type { Context } from 'hono'
 import { DATASET, JSON_VIEWS } from './bundle.ts'
 import { db } from './db/client.ts'
 import { artifacts } from './db/schema.ts'
+import { scouting } from './scouting.ts'
 
 export const api = new Hono()
+api.route('/', scouting)
 
 const MAP_NAME = /^[a-z]+$/
 
