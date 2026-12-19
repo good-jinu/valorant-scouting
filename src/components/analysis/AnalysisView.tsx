@@ -6,6 +6,7 @@ import { EconomyPanel } from './Economy'
 import { OverviewPanel } from './Overview'
 import { PositionsPanel } from './Positions'
 import { ScoutingPanel } from './Scouting'
+import { EconomyScoutingPanel, OperatorPanel, UtilityByBuyPanel } from './ScoutPanels'
 import { SkillsPanel } from './Skills'
 import { TeamsPanel } from './Teams'
 import { Chips } from './ui'
@@ -13,6 +14,9 @@ import { Chips } from './ui'
 // Sub-navigation for the analysis of Cloud9's VALORANT data (from cloud9-hackathon).
 const SECTIONS = {
   scouting: { label: 'Opponent scouting', View: ScoutingPanel },
+  econScouting: { label: 'Economy scouting', View: EconomyScoutingPanel },
+  operator: { label: 'Operator', View: OperatorPanel },
+  utility: { label: 'Utility by buy', View: UtilityByBuyPanel },
   overview: { label: 'Overview', View: OverviewPanel },
   teams: { label: 'Teams', View: TeamsPanel },
   economy: { label: 'Economy', View: EconomyPanel },

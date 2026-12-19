@@ -102,6 +102,67 @@ export const fetchMapPositions = (map: string, signal?: AbortSignal) =>
 
 export const radarUrl = (map: string) => `/api/radar/${encodeURIComponent(map)}.png`
 
+// ---------- VAL-12 optional scouting views (mock contract, VAL-6 pending) ----------
+// A missing view resolves to null (empty state), never throws.
+
+export type ScoutBuyType = 'eco' | 'force' | 'half' | 'full'
+export type ScoutSide = 'attack' | 'defense'
+export type ScoutSite = 'A' | 'B' | 'C' | 'mid' | 'none'
+
+export interface ScoutBundleMeta {
+  schema_version: 1
+  generated_at: string
+  source: string
+  exclusions: string[]
+}
+
+interface Sampled { n: number; low_sample: boolean }
+
+export interface EconScoutingRow extends Sampled {
+  team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType; site: ScoutSite
+  plant_rate: number; round_win_rate: number
+  avg_plant_time_sec: number | null; avg_pre_plant_utility: number
+}
+export interface CreditBucketRow extends Sampled {
+  team: string; map: string; side: ScoutSide
+  starting_credit_min: number; starting_credit_max: number
+  force_rate: number; eco_rate: number
+}
+export interface PistolRow extends Sampled {
+  team: string; map: string; side: ScoutSide
+  avg_weapon_spend: number; avg_shield_spend: number
+  avg_ability_charges_used: number
+  sheriff_rate: number; light_shield_rate: number
+}
+export interface EconScouting {
+  meta: ScoutBundleMeta; rows: EconScoutingRow[]
+  credit_buckets: CreditBucketRow[]; pistol: PistolRow[]
+}
+export interface BuyTacticsRow extends Sampled {
+  team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType
+  tactic_tag: string; tag_rate: number
+  evidence: { site: ScoutSite; plant_rate: number; avg_pre_plant_utility: number; avg_plant_time_sec: number | null }
+  counter: string
+}
+export interface BuyTactics { meta: ScoutBundleMeta; rows: BuyTacticsRow[] }
+export interface OperatorRow extends Sampled {
+  team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType
+  operator_round_rate: number; operator_kills_per_round: number
+  operator_survival_rate: number
+  first_engagement_site_rates: Partial<Record<ScoutSite, number>>
+  kill_positions: { x: number; y: number; site: ScoutSite; count: number }[]
+}
+export interface OperatorScouting { meta: ScoutBundleMeta; rows: OperatorRow[] }
+
+async function getOptional<T>(path: string, signal?: AbortSignal): Promise<T | null> {
+  const body = await getJson<T | { empty: true }>(path, signal)
+  return body && typeof body === 'object' && 'empty' in body ? null : (body as T)
+}
+
+export const fetchEconScouting = (signal?: AbortSignal) => getOptional<EconScouting>('econ_scouting', signal)
+export const fetchBuyTactics = (signal?: AbortSignal) => getOptional<BuyTactics>('buy_tactics', signal)
+export const fetchOperatorScouting = (signal?: AbortSignal) => getOptional<OperatorScouting>('operator', signal)
+
 // ---------- Display helpers ----------
 
 export const pct = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`

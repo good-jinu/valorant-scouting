@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { Context } from 'hono'
-import { DATASET, JSON_VIEWS } from './bundle.ts'
+import { DATASET, JSON_VIEWS, OPTIONAL_JSON_VIEWS } from './bundle.ts'
 import { db } from './db/client.ts'
 import { artifacts } from './db/schema.ts'
 import { scouting } from './scouting.ts'
@@ -32,7 +32,15 @@ api.get('/api/analysis/positions/:map', (c) => {
 
 api.get('/api/analysis/:view', (c) => {
   const view = c.req.param('view')
-  if (!(JSON_VIEWS as readonly string[]).includes(view)) return c.json({ error: `unknown view: ${view}` }, 404)
+  const optional = (OPTIONAL_JSON_VIEWS as readonly string[]).includes(view)
+  if (!optional && !(JSON_VIEWS as readonly string[]).includes(view))
+    return c.json({ error: `unknown view: ${view}` }, 404)
+  const row = db
+    .select()
+    .from(artifacts)
+    .where(and(eq(artifacts.dataset, DATASET), eq(artifacts.name, view)))
+    .get()
+  if (!row && optional) return c.json({ empty: true, view })
   return sendArtifact(c, view)
 })
 

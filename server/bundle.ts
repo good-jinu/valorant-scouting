@@ -7,6 +7,11 @@ export const DATASET = 'analysis'
 export const JSON_VIEWS = ['meta', 'overview', 'teams', 'economy', 'agents', 'loadouts', 'maps'] as const
 export type JsonView = (typeof JSON_VIEWS)[number]
 
+// VAL-12: optional views, present only when the exporter ships them.
+// A missing optional view is an empty state, never a bundle error.
+export const OPTIONAL_JSON_VIEWS = ['econ_scouting', 'buy_tactics', 'operator'] as const
+export type OptionalJsonView = (typeof OPTIONAL_JSON_VIEWS)[number]
+
 const MAP_NAME = /^[a-z]+$/
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
 
@@ -90,6 +95,11 @@ export function parseBundle(raw: unknown): ParsedBundle {
   const json = (value: unknown) => Buffer.from(JSON.stringify(value), 'utf8')
   const artifacts: ArtifactRow[] = [
     ...JSON_VIEWS.map((name) => ({ name, contentType: 'application/json; charset=utf-8', body: json(views[name]) })),
+    ...OPTIONAL_JSON_VIEWS.filter((name) => isObject(views[name])).map((name) => ({
+      name,
+      contentType: 'application/json; charset=utf-8',
+      body: json(views[name]),
+    })),
     ...maps.map((map) => ({
       name: `positions/${map}`,
       contentType: 'application/json; charset=utf-8',
