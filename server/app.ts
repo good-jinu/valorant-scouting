@@ -18,12 +18,12 @@ function sendArtifact(c: Context, name: string) {
     .from(artifacts)
     .where(and(eq(artifacts.dataset, DATASET), eq(artifacts.name, name)))
     .get()
-  if (!row) return c.json({ error: 'no analysis data loaded. Put analysis-bundle.json in data/ and restart.' }, 404)
+  if (!row) return c.json({ code: 'no_data', error: 'no analysis data loaded. Put analysis-bundle.json in data/ and restart.' }, 404)
   c.header('Cache-Control', 'no-cache')
   return c.body(new Uint8Array(row.body), 200, { 'Content-Type': row.contentType })
 }
 
-api.get('/api/health', (c) => c.json({ ok: true, dataset: DATASET }))
+api.get('/api/health', (c) => c.json({ ok: true, dataset: DATASET, mock: mockEnabled() }))
 
 api.get('/api/analysis/positions/:map', (c) => {
   const map = c.req.param('map')

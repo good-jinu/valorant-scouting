@@ -51,7 +51,7 @@ function openScoutingDb() {
 
 scouting.get('/api/scouting/options', (c) => {
   const db = openScoutingDb()
-  if (!db) return c.json({ error: 'Scouting data not found. Run the ingestion pipeline first; see pipeline/README.md.' }, 503)
+  if (!db) return c.json({ code: 'no_data', error: 'Scouting data not found. Run the ingestion pipeline first; see pipeline/README.md.' }, 503)
   try { return c.json(scoutingOptions(db)) } finally { db.close() }
 })
 
@@ -61,6 +61,6 @@ scouting.get('/api/scouting/report', (c) => {
   const side = c.req.query('side') ?? 'all'
   if (!team || !map || !sides.includes(side as typeof sides[number])) return c.json({ error: 'team, map and a valid side are required' }, 400)
   const db = openScoutingDb()
-  if (!db) return c.json({ error: 'Scouting data not found. Run the ingestion pipeline first; see pipeline/README.md.' }, 503)
+  if (!db) return c.json({ code: 'no_data', error: 'Scouting data not found. Run the ingestion pipeline first; see pipeline/README.md.' }, 503)
   try { return c.json(scoutingReport(db, team, map, side)) } finally { db.close() }
 })

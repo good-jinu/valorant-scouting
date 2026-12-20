@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
 import { useFetch } from '../../hooks/useFetch'
 import { ErrorMessage, Loading } from '../Status'
@@ -27,12 +28,7 @@ function useLocalFetch<T>(url: string): State<T> {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(url, { signal: controller.signal })
-      .then(async (response) => {
-        const body = await response.json()
-        if (!response.ok) throw new Error(body?.error ?? `HTTP ${response.status}`)
-        return body as T
-      })
+    fetchApiJson<T>(url, controller.signal)
       .then((data) => setState({ status: 'success', data }))
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setState({ status: 'error', error: error instanceof Error ? error : new Error(String(error)) })

@@ -1,15 +1,12 @@
 // Client for the analysis API (server/index.mjs). The data comes from cloud9-hackathon
 // (`mise run export-api`) and is aggregated: no raw match events reach the browser.
 
+import { fetchApiJson } from './errors.ts'
+
 const BASE = '/api/analysis'
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${BASE}/${path}`, { signal })
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: string } | null
-    throw new Error(body?.error ?? `request failed (${res.status}): ${path}`)
-  }
-  return (await res.json()) as T
+  return fetchApiJson<T>(`${BASE}/${path}`, signal)
 }
 
 // ---------- Types (mirror scripts/export_api.py) ----------
