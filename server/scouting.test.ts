@@ -18,7 +18,14 @@ test('scouting counts distinct eligible rounds, including rounds without casts',
         ('1','1',3,'Cloud9','P','Cypher','Trapwire',0.1,0.2),
         ('2','1',1,'Other','P','Cypher','Trapwire',0.1,0.2);
     `)
-    assert.deepEqual(scoutingOptions(db), { teams: [{ id: 'Cloud9', name: 'Cloud9' }, { id: 'Other', name: 'Other' }], maps: ['lotus'] })
+    assert.deepEqual(scoutingOptions(db), {
+      teams: [{ id: 'Cloud9', name: 'Cloud9' }, { id: 'Other', name: 'Other' }],
+      maps: ['lotus'],
+      coverage: [
+        { team: 'Cloud9', map: 'lotus', rounds: 3, casts: 3 },
+        { team: 'Other', map: 'lotus', rounds: 1, casts: 1 },
+      ],
+    })
     const report = scoutingReport(db, 'Cloud9', 'lotus', 'defender')
     assert.equal(report.rounds, 2)
     assert.equal(report.matches, 1)

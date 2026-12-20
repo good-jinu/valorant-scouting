@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
 import { useFetch } from '../../hooks/useFetch'
-import { ErrorMessage, Loading } from '../Status'
+import { ErrorMessage, Loading, NoData } from '../Status'
 import { mapName } from './labels'
 import { MapHeatmap } from './MapHeatmap'
 import { Card } from './ui'
 
 type Side = 'all' | 'attacker' | 'defender'
-type Options = { teams: { id: string; name: string }[]; maps: string[] }
+type Coverage = { team: string; map: string; rounds: number; casts: number }
+type Options = { teams: { id: string; name: string }[]; maps: string[]; coverage?: Coverage[] }
 type Insight = {
   ability: string
   player: string
@@ -47,21 +48,28 @@ export function ScoutingPanel() {
 
   if (options.status === 'loading') return <Loading />
   if (options.status === 'error') return <ErrorMessage error={options.error} />
-  if (!options.data.teams.length || !options.data.maps.length) return <p className="status">No teams or maps are available for scouting.</p>
+  // Only teams and maps with rounds are offered; the default is the most covered pair
+  // (coverage arrives sorted: pairs with report-eligible casts first, then by rounds).
+  const coverage = (options.data.coverage ?? []).filter((c) => c.rounds > 0)
+  const teams = coverage.length
+    ? options.data.teams.filter((t) => coverage.some((c) => c.team === t.id))
+    : options.data.teams
+  if (!teams.length || !options.data.maps.length) return <NoData />
 
-  const currentTeam = team || options.data.teams[0].id
-  const currentMap = map || options.data.maps[0]
+  const currentTeam = teams.some((t) => t.id === team) ? team : (coverage[0]?.team ?? teams[0].id)
+  const teamMaps = coverage.length ? coverage.filter((c) => c.team === currentTeam) : options.data.maps.map((m) => ({ team: currentTeam, map: m, rounds: 0, casts: 0 }))
+  const currentMap = teamMaps.some((m) => m.map === map) ? map : teamMaps[0].map
   const query = new URLSearchParams({ team: currentTeam, map: currentMap, side }).toString()
 
   return (
     <div className="analysis">
       <Card title="Opponent scouting" note="Choose a team, map and side to explore recurring sentinel deployable cast locations.">
         <div className="toolbar">
-          <label>Team <select className="select" value={currentTeam} onChange={(e) => setTeam(e.target.value)}>
-            {options.data.teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          <label>Team <select className="select" value={currentTeam} onChange={(e) => { setTeam(e.target.value); setMap('') }}>
+            {teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select></label>
           <label>Map <select className="select" value={currentMap} onChange={(e) => setMap(e.target.value)}>
-            {options.data.maps.map((name) => <option key={name} value={name}>{mapName(name)}</option>)}
+            {teamMaps.map((m) => <option key={m.map} value={m.map}>{mapName(m.map)}{coverage.length ? ` (${m.rounds} rounds)` : ''}</option>)}
           </select></label>
           <label>Side <select className="select" value={side} onChange={(e) => setSide(e.target.value as Side)}>
             <option value="all">All sides</option>
