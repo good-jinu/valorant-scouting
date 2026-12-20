@@ -27,6 +27,9 @@ const SECTIONS = {
 
 type SectionId = keyof typeof SECTIONS
 
+// Panels over the optional scouting views carry their own source line (and MOCK label).
+const SCOUT_SECTIONS: SectionId[] = ['econScouting', 'operator', 'utility']
+
 export function AnalysisView() {
   const [section, setSection] = useState<SectionId>('scouting')
   const { View } = SECTIONS[section]
@@ -39,12 +42,14 @@ export function AnalysisView() {
         <div>
           <h2>Cloud9 VALORANT analysis</h2>
           <p>
-            {section === 'scouting' ? 'Opponent and self-scouting from event-level data' : meta.status === 'success'
+            {section === 'scouting' ? 'Opponent and self-scouting from event-level data'
+              : SCOUT_SECTIONS.includes(section) ? 'How a team buys and plays in each economic state, per map and side'
+              : meta.status === 'success'
               ? `${meta.data.games.toLocaleString()} games · ${meta.data.rounds.toLocaleString()} rounds · ${meta.data.positions.toLocaleString()} position events`
               : 'Aggregates from cloud9-hackathon'}
           </p>
         </div>
-        {section !== 'scouting' && meta.status === 'success' && (
+        {section !== 'scouting' && !SCOUT_SECTIONS.includes(section) && meta.status === 'success' && (
           <span className="page-meta">
             Generated {meta.data.generated_at.slice(0, 10)} · GRID license, local use only
           </span>

@@ -1,9 +1,10 @@
 import { and, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
 import type { Context } from 'hono'
-import { DATASET, JSON_VIEWS, OPTIONAL_JSON_VIEWS } from './bundle.ts'
+import { DATASET, JSON_VIEWS, OPTIONAL_JSON_VIEWS, type OptionalJsonView } from './bundle.ts'
 import { db } from './db/client.ts'
 import { artifacts } from './db/schema.ts'
+import { mockEnabled, mockView } from './mock.ts'
 import { scouting } from './scouting.ts'
 
 export const api = new Hono()
@@ -40,7 +41,11 @@ api.get('/api/analysis/:view', (c) => {
     .from(artifacts)
     .where(and(eq(artifacts.dataset, DATASET), eq(artifacts.name, view)))
     .get()
-  if (!row && optional) return c.json({ empty: true, view })
+  if (!row && optional) {
+    // No real data for this view: the labeled mock when SCOUT_MOCK=1, otherwise an empty state.
+    const mock = mockEnabled() ? mockView(view as OptionalJsonView) : undefined
+    return c.json(mock ?? { empty: true, view })
+  }
   return sendArtifact(c, view)
 })
 

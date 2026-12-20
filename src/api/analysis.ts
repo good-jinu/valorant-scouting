@@ -104,6 +104,13 @@ export const radarUrl = (map: string) => `/api/radar/${encodeURIComponent(map)}.
 
 // ---------- VAL-12 optional scouting views (mock contract, VAL-6 pending) ----------
 // A missing view resolves to null (empty state), never throws.
+// Field meanings the panels rely on (the exporter must match them):
+// - n: rounds in the group. EconScoutingRow is one buy type x site cell, so its n values add up per
+//   buy type; OperatorRow and BuyTacticsRow carry the whole buy type's n.
+// - site: on attack, the site of the team's round; on defense, the site the opponent hit
+//   (plant_rate on defense = opponent planted). 'none' = no site reached.
+// - operator_kills_per_round: Operator kills per round in which the team had an Operator.
+// - kill_positions x/y: 0-1 ratios of the valorant-api.com map displayIcon, x right and y down.
 
 export type ScoutBuyType = 'eco' | 'force' | 'half' | 'full'
 export type ScoutSide = 'attack' | 'defense'

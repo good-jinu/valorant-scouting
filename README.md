@@ -22,4 +22,14 @@ Scouting locations show where a player stood when casting an ability, not necess
 
 The app starts without local analysis data, but its analysis views need data to show results. Existing Cloud9 analysis requires a separately prepared `data/analysis-bundle.json`. Opponent scouting requires licensed GRID starter data to be imported locally; see the [scouting data guide](pipeline/README.md) for setup and limitations. Do not commit or redistribute licensed data or the derived database; check the GRID license for permitted uses.
 
+### Economy, Operator and utility-by-buy panels
+
+These three panels read optional bundle views (`econ_scouting`, `operator`, `buy_tactics`). When the loaded bundle does not include them, each panel shows an explicit empty state. To preview them without real data, run:
+
+```bash
+npm run dev:mock
+```
+
+This serves a synthetic fixture (`server/fixtures/scouting-mock.json`, made by `npm run mock:scouting`) only for views the bundle lacks, and every panel shows a MOCK banner. The fixture contains no match data; its teams are fictional. Each panel shows one team, map and side at a time, puts the sample size n next to every figure, and lists the exact source rows behind each visual.
+
 Map images require an internet connection.
