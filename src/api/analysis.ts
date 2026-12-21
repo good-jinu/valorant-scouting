@@ -118,6 +118,9 @@ export interface ScoutBundleMeta {
   generated_at: string
   source: string
   exclusions: string[]
+  // Operator view only: 'verified' when every kill in kill_positions is attributed to the
+  // Operator by the source's weapon field. Anything else hides the position map.
+  weapon_attribution?: 'verified' | 'unverified'
 }
 
 interface Sampled { n: number; low_sample: boolean }
@@ -155,6 +158,9 @@ export interface OperatorRow extends Sampled {
   operator_survival_rate: number
   first_engagement_site_rates: Partial<Record<ScoutSite, number>>
   kill_positions: { x: number; y: number; site: ScoutSite; count: number }[]
+  // Next round after an Operator round, split by whether the Operator was kept or lost.
+  // Optional until VAL-6 settles it; the panel omits the column when it is absent.
+  next_round?: { kept: { n: number; win_rate: number }; lost: { n: number; win_rate: number } }
 }
 export interface OperatorScouting { meta: ScoutBundleMeta; rows: OperatorRow[] }
 

@@ -162,11 +162,17 @@ for (const { team, maps, rounds } of TEAMS) {
             left -= count
           }
         })
+        const survival = opRounds === 0 ? 0 : round(between(0.3, 0.75))
+        const kept = Math.round(opRounds * survival)
         operator.push({
           team, map, side, buy_type: buy, n, low_sample: n < LOW_SAMPLE,
           operator_round_rate: round(opRounds / n),
           operator_kills_per_round: kpr,
-          operator_survival_rate: opRounds === 0 ? 0 : round(between(0.3, 0.75)),
+          operator_survival_rate: survival,
+          next_round: {
+            kept: { n: kept, win_rate: kept === 0 ? 0 : round(between(0.5, 0.75)) },
+            lost: { n: opRounds - kept, win_rate: opRounds - kept === 0 ? 0 : round(between(0.2, 0.45)) },
+          },
           first_engagement_site_rates: Object.fromEntries(engageSites.map((s, i) => [s, round(engage[i] ?? 0)]).filter(([, v]) => v)),
           kill_positions,
         })
@@ -201,12 +207,17 @@ const meta = {
   schema_version: 1 as const,
   generated_at: '2026-12-21T00:00:00Z',
   source: 'MOCK fixture (scripts/make-scouting-mock.ts): synthetic numbers, not match data',
-  exclusions: ['pistol rounds are excluded from buy-type rows', 'overtime rounds are excluded'],
+  exclusions: [
+    'pistol rounds are excluded from buy-type rows',
+    'overtime rounds are excluded',
+    'VCT Americas 2025 (1-second sampling) is excluded from timing and position metrics only',
+  ],
 }
 const bundle = {
   econ_scouting: { meta, rows, credit_buckets, pistol },
   buy_tactics: { meta, rows: tactics },
-  operator: { meta, rows: operator },
+  // Synthetic positions: marked verified only so the MOCK layout can show the map.
+  operator: { meta: { ...meta, weapon_attribution: 'verified' }, rows: operator },
 }
 writeFileSync(OUT, JSON.stringify(bundle, null, 1) + '\n')
 console.log(`wrote ${OUT}: ${rows.length} econ rows, ${tactics.length} tactic rows, ${operator.length} operator rows`)

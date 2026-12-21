@@ -6,7 +6,8 @@
    "source": "MOCK fixture (scripts/make-scouting-mock.ts): synthetic numbers, not match data",
    "exclusions": [
     "pistol rounds are excluded from buy-type rows",
-    "overtime rounds are excluded"
+    "overtime rounds are excluded",
+    "VCT Americas 2025 (1-second sampling) is excluded from timing and position metrics only"
    ]
   },
   "rows": [
@@ -96,10 +97,10 @@
     "site": "A",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.567,
-    "round_win_rate": 0.361,
-    "avg_plant_time_sec": 48.4,
-    "avg_pre_plant_utility": 3
+    "plant_rate": 0.657,
+    "round_win_rate": 0.376,
+    "avg_plant_time_sec": 41.8,
+    "avg_pre_plant_utility": 3.8
    },
    {
     "team": "MOCK Alpha",
@@ -109,10 +110,10 @@
     "site": "B",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.735,
-    "round_win_rate": 0.386,
-    "avg_plant_time_sec": 47.3,
-    "avg_pre_plant_utility": 3.7
+    "plant_rate": 0.7,
+    "round_win_rate": 0.371,
+    "avg_plant_time_sec": 51.9,
+    "avg_pre_plant_utility": 4.2
    },
    {
     "team": "MOCK Alpha",
@@ -122,10 +123,10 @@
     "site": "mid",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.794,
-    "round_win_rate": 0.335,
-    "avg_plant_time_sec": 37.2,
-    "avg_pre_plant_utility": 3.7
+    "plant_rate": 0.612,
+    "round_win_rate": 0.313,
+    "avg_plant_time_sec": 52.1,
+    "avg_pre_plant_utility": 3.1
    },
    {
     "team": "MOCK Alpha",
@@ -133,12 +134,12 @@
     "side": "attack",
     "buy_type": "full",
     "site": "A",
-    "n": 11,
-    "low_sample": false,
-    "plant_rate": 0.771,
-    "round_win_rate": 0.558,
-    "avg_plant_time_sec": 69.4,
-    "avg_pre_plant_utility": 8.3
+    "n": 7,
+    "low_sample": true,
+    "plant_rate": 0.894,
+    "round_win_rate": 0.643,
+    "avg_plant_time_sec": 42.8,
+    "avg_pre_plant_utility": 8.5
    },
    {
     "team": "MOCK Alpha",
@@ -146,12 +147,12 @@
     "side": "attack",
     "buy_type": "full",
     "site": "B",
-    "n": 7,
-    "low_sample": true,
-    "plant_rate": 0.628,
-    "round_win_rate": 0.654,
-    "avg_plant_time_sec": 36,
-    "avg_pre_plant_utility": 5.7
+    "n": 11,
+    "low_sample": false,
+    "plant_rate": 0.56,
+    "round_win_rate": 0.49,
+    "avg_plant_time_sec": 59.2,
+    "avg_pre_plant_utility": 7.7
    },
    {
     "team": "MOCK Alpha",
@@ -161,451 +162,438 @@
     "site": "mid",
     "n": 7,
     "low_sample": true,
-    "plant_rate": 0.792,
-    "round_win_rate": 0.603,
-    "avg_plant_time_sec": 39.4,
-    "avg_pre_plant_utility": 5.5
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "full",
-    "site": "none",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0,
-    "round_win_rate": 0.504,
-    "avg_plant_time_sec": null,
+    "plant_rate": 0.594,
+    "round_win_rate": 0.478,
+    "avg_plant_time_sec": 43.2,
     "avg_pre_plant_utility": 7.2
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "A",
-    "n": 7,
-    "low_sample": true,
-    "plant_rate": 0.4,
-    "round_win_rate": 0.279,
-    "avg_plant_time_sec": 33.9,
-    "avg_pre_plant_utility": 1.8
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.41,
-    "round_win_rate": 0.141,
-    "avg_plant_time_sec": 27.4,
-    "avg_pre_plant_utility": 1.3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "mid",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.441,
-    "round_win_rate": 0.178,
-    "avg_plant_time_sec": 23.2,
-    "avg_pre_plant_utility": 1.9
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "A",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.583,
-    "round_win_rate": 0.43,
-    "avg_plant_time_sec": 62.9,
-    "avg_pre_plant_utility": 3.9
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.708,
-    "round_win_rate": 0.26,
-    "avg_plant_time_sec": 66.1,
-    "avg_pre_plant_utility": 3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "mid",
-    "n": 4,
-    "low_sample": true,
-    "plant_rate": 0.616,
-    "round_win_rate": 0.433,
-    "avg_plant_time_sec": 62.2,
-    "avg_pre_plant_utility": 2.5
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "A",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.802,
-    "round_win_rate": 0.448,
-    "avg_plant_time_sec": 66.9,
-    "avg_pre_plant_utility": 4.5
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.703,
-    "round_win_rate": 0.425,
-    "avg_plant_time_sec": 38.2,
-    "avg_pre_plant_utility": 4.4
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "mid",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.699,
-    "round_win_rate": 0.418,
-    "avg_plant_time_sec": 37.4,
-    "avg_pre_plant_utility": 4.9
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "A",
-    "n": 9,
-    "low_sample": true,
-    "plant_rate": 0.716,
-    "round_win_rate": 0.523,
-    "avg_plant_time_sec": 46,
-    "avg_pre_plant_utility": 7
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "B",
-    "n": 9,
-    "low_sample": true,
-    "plant_rate": 0.885,
-    "round_win_rate": 0.55,
-    "avg_plant_time_sec": 65.9,
-    "avg_pre_plant_utility": 6.7
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "mid",
-    "n": 14,
-    "low_sample": false,
-    "plant_rate": 0.635,
-    "round_win_rate": 0.649,
-    "avg_plant_time_sec": 39.3,
-    "avg_pre_plant_utility": 6.2
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
+    "side": "attack",
     "buy_type": "full",
     "site": "none",
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.524,
+    "round_win_rate": 0.508,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 8.4
+    "avg_pre_plant_utility": 8.7
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "eco",
     "site": "A",
+    "n": 5,
+    "low_sample": true,
+    "plant_rate": 0.57,
+    "round_win_rate": 0.256,
+    "avg_plant_time_sec": 39.4,
+    "avg_pre_plant_utility": 1.2
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "B",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.315,
+    "round_win_rate": 0.276,
+    "avg_plant_time_sec": 31.1,
+    "avg_pre_plant_utility": 0.8
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "mid",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.575,
+    "round_win_rate": 0.251,
+    "avg_plant_time_sec": 26.6,
+    "avg_pre_plant_utility": 1.4
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "force",
+    "site": "A",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.781,
+    "round_win_rate": 0.316,
+    "avg_plant_time_sec": 59.7,
+    "avg_pre_plant_utility": 2.3
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "force",
+    "site": "B",
     "n": 4,
     "low_sample": true,
-    "plant_rate": 0.453,
-    "round_win_rate": 0.122,
-    "avg_plant_time_sec": 31.3,
-    "avg_pre_plant_utility": 2
+    "plant_rate": 0.849,
+    "round_win_rate": 0.354,
+    "avg_plant_time_sec": 59.7,
+    "avg_pre_plant_utility": 3.8
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.381,
-    "round_win_rate": 0.265,
-    "avg_plant_time_sec": 27.6,
-    "avg_pre_plant_utility": 1
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
-    "site": "C",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.515,
-    "round_win_rate": 0.274,
-    "avg_plant_time_sec": 22.1,
-    "avg_pre_plant_utility": 1.3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
-    "site": "mid",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.532,
-    "round_win_rate": 0.257,
-    "avg_plant_time_sec": 32.8,
-    "avg_pre_plant_utility": 1.9
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "site": "A",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.8,
-    "round_win_rate": 0.31,
-    "avg_plant_time_sec": 52.1,
-    "avg_pre_plant_utility": 3.2
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.658,
-    "round_win_rate": 0.429,
-    "avg_plant_time_sec": 51.2,
-    "avg_pre_plant_utility": 2.6
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "site": "C",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.864,
-    "round_win_rate": 0.255,
-    "avg_plant_time_sec": 65.9,
-    "avg_pre_plant_utility": 2.7
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "force",
     "site": "mid",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.616,
-    "round_win_rate": 0.277,
-    "avg_plant_time_sec": 63.3,
-    "avg_pre_plant_utility": 2.7
+    "plant_rate": 0.802,
+    "round_win_rate": 0.398,
+    "avg_plant_time_sec": 66.9,
+    "avg_pre_plant_utility": 3.6
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "half",
     "site": "A",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.58,
-    "round_win_rate": 0.413,
-    "avg_plant_time_sec": 36.6,
-    "avg_pre_plant_utility": 3.2
+    "plant_rate": 0.815,
+    "round_win_rate": 0.423,
+    "avg_plant_time_sec": 41.4,
+    "avg_pre_plant_utility": 5
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "half",
     "site": "B",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.633,
-    "round_win_rate": 0.437,
-    "avg_plant_time_sec": 43.4,
-    "avg_pre_plant_utility": 4.2
+    "plant_rate": 0.612,
+    "round_win_rate": 0.405,
+    "avg_plant_time_sec": 68.6,
+    "avg_pre_plant_utility": 2.7
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "half",
-    "site": "C",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.62,
-    "round_win_rate": 0.455,
-    "avg_plant_time_sec": 68.7,
-    "avg_pre_plant_utility": 4.3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "half",
     "site": "mid",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.69,
-    "round_win_rate": 0.425,
-    "avg_plant_time_sec": 63.8,
+    "plant_rate": 0.601,
+    "round_win_rate": 0.319,
+    "avg_plant_time_sec": 69.2,
     "avg_pre_plant_utility": 3.7
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "full",
     "site": "A",
-    "n": 6,
+    "n": 7,
     "low_sample": true,
-    "plant_rate": 0.598,
-    "round_win_rate": 0.627,
-    "avg_plant_time_sec": 35.7,
-    "avg_pre_plant_utility": 7.8
+    "plant_rate": 0.837,
+    "round_win_rate": 0.509,
+    "avg_plant_time_sec": 36.9,
+    "avg_pre_plant_utility": 8.8
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "full",
     "site": "B",
-    "n": 9,
+    "n": 6,
     "low_sample": true,
-    "plant_rate": 0.808,
-    "round_win_rate": 0.541,
-    "avg_plant_time_sec": 54.9,
-    "avg_pre_plant_utility": 7.1
+    "plant_rate": 0.555,
+    "round_win_rate": 0.498,
+    "avg_plant_time_sec": 60.8,
+    "avg_pre_plant_utility": 7.5
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "full",
-    "site": "C",
-    "n": 5,
-    "low_sample": true,
-    "plant_rate": 0.824,
-    "round_win_rate": 0.639,
-    "avg_plant_time_sec": 58.5,
-    "avg_pre_plant_utility": 5.3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "full",
     "site": "mid",
-    "n": 5,
-    "low_sample": true,
-    "plant_rate": 0.668,
-    "round_win_rate": 0.499,
-    "avg_plant_time_sec": 54.9,
-    "avg_pre_plant_utility": 5.3
+    "n": 10,
+    "low_sample": false,
+    "plant_rate": 0.687,
+    "round_win_rate": 0.453,
+    "avg_plant_time_sec": 35.7,
+    "avg_pre_plant_utility": 8.7
    },
    {
     "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "full",
     "site": "none",
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.633,
+    "round_win_rate": 0.598,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 8.8
+    "avg_pre_plant_utility": 7.2
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "defense",
+    "side": "attack",
     "buy_type": "eco",
     "site": "A",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.389,
-    "round_win_rate": 0.208,
-    "avg_plant_time_sec": 25.9,
-    "avg_pre_plant_utility": 1
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "B",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.494,
-    "round_win_rate": 0.21,
-    "avg_plant_time_sec": 33.5,
+    "plant_rate": 0.462,
+    "round_win_rate": 0.121,
+    "avg_plant_time_sec": 36.3,
     "avg_pre_plant_utility": 1.6
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "defense",
+    "side": "attack",
+    "buy_type": "eco",
+    "site": "B",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.39,
+    "round_win_rate": 0.187,
+    "avg_plant_time_sec": 33.2,
+    "avg_pre_plant_utility": 1
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
     "buy_type": "eco",
     "site": "C",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.568,
+    "round_win_rate": 0.182,
+    "avg_plant_time_sec": 27,
+    "avg_pre_plant_utility": 1.8
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "eco",
+    "site": "mid",
     "n": 4,
     "low_sample": true,
-    "plant_rate": 0.389,
-    "round_win_rate": 0.297,
-    "avg_plant_time_sec": 35.9,
+    "plant_rate": 0.307,
+    "round_win_rate": 0.274,
+    "avg_plant_time_sec": 28.7,
+    "avg_pre_plant_utility": 0.8
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
+    "site": "A",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.863,
+    "round_win_rate": 0.262,
+    "avg_plant_time_sec": 53.3,
+    "avg_pre_plant_utility": 2.2
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
+    "site": "B",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.747,
+    "round_win_rate": 0.259,
+    "avg_plant_time_sec": 45.3,
+    "avg_pre_plant_utility": 2.5
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
+    "site": "C",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.789,
+    "round_win_rate": 0.298,
+    "avg_plant_time_sec": 58.2,
+    "avg_pre_plant_utility": 2.4
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.822,
+    "round_win_rate": 0.443,
+    "avg_plant_time_sec": 60.5,
+    "avg_pre_plant_utility": 2.8
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "A",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.69,
+    "round_win_rate": 0.352,
+    "avg_plant_time_sec": 39.8,
+    "avg_pre_plant_utility": 4.4
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "B",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.557,
+    "round_win_rate": 0.438,
+    "avg_plant_time_sec": 60.8,
+    "avg_pre_plant_utility": 3.5
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "C",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.749,
+    "round_win_rate": 0.404,
+    "avg_plant_time_sec": 62.4,
+    "avg_pre_plant_utility": 4.6
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.785,
+    "round_win_rate": 0.314,
+    "avg_plant_time_sec": 46.8,
+    "avg_pre_plant_utility": 3
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "A",
+    "n": 5,
+    "low_sample": true,
+    "plant_rate": 0.61,
+    "round_win_rate": 0.661,
+    "avg_plant_time_sec": 39.8,
+    "avg_pre_plant_utility": 7.2
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "B",
+    "n": 5,
+    "low_sample": true,
+    "plant_rate": 0.763,
+    "round_win_rate": 0.654,
+    "avg_plant_time_sec": 52.4,
+    "avg_pre_plant_utility": 7.2
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "C",
+    "n": 9,
+    "low_sample": true,
+    "plant_rate": 0.838,
+    "round_win_rate": 0.595,
+    "avg_plant_time_sec": 65.2,
+    "avg_pre_plant_utility": 6.3
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "mid",
+    "n": 5,
+    "low_sample": true,
+    "plant_rate": 0.864,
+    "round_win_rate": 0.556,
+    "avg_plant_time_sec": 39,
+    "avg_pre_plant_utility": 6.1
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "none",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0,
+    "round_win_rate": 0.472,
+    "avg_plant_time_sec": null,
+    "avg_pre_plant_utility": 5.7
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "A",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.498,
+    "round_win_rate": 0.122,
+    "avg_plant_time_sec": 33.7,
+    "avg_pre_plant_utility": 0.9
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "B",
+    "n": 4,
+    "low_sample": true,
+    "plant_rate": 0.45,
+    "round_win_rate": 0.209,
+    "avg_plant_time_sec": 26.2,
     "avg_pre_plant_utility": 1.1
    },
    {
@@ -613,13 +601,26 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "eco",
+    "site": "C",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.592,
+    "round_win_rate": 0.294,
+    "avg_plant_time_sec": 28.1,
+    "avg_pre_plant_utility": 0.7
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "eco",
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.355,
-    "round_win_rate": 0.137,
-    "avg_plant_time_sec": 24.1,
-    "avg_pre_plant_utility": 0.9
+    "plant_rate": 0.322,
+    "round_win_rate": 0.293,
+    "avg_plant_time_sec": 34.6,
+    "avg_pre_plant_utility": 1.3
    },
    {
     "team": "MOCK Alpha",
@@ -629,10 +630,10 @@
     "site": "A",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.617,
-    "round_win_rate": 0.38,
-    "avg_plant_time_sec": 44.4,
-    "avg_pre_plant_utility": 3
+    "plant_rate": 0.669,
+    "round_win_rate": 0.401,
+    "avg_plant_time_sec": 45.2,
+    "avg_pre_plant_utility": 2.3
    },
    {
     "team": "MOCK Alpha",
@@ -642,9 +643,22 @@
     "site": "B",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.756,
-    "round_win_rate": 0.296,
-    "avg_plant_time_sec": 50,
+    "plant_rate": 0.735,
+    "round_win_rate": 0.299,
+    "avg_plant_time_sec": 69.2,
+    "avg_pre_plant_utility": 3.6
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "force",
+    "site": "C",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.866,
+    "round_win_rate": 0.265,
+    "avg_plant_time_sec": 69.9,
     "avg_pre_plant_utility": 3.9
    },
    {
@@ -652,25 +666,51 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "force",
-    "site": "C",
-    "n": 3,
+    "site": "mid",
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.891,
-    "round_win_rate": 0.318,
-    "avg_plant_time_sec": 38.6,
-    "avg_pre_plant_utility": 2.1
+    "plant_rate": 0.691,
+    "round_win_rate": 0.385,
+    "avg_plant_time_sec": 67.5,
+    "avg_pre_plant_utility": 2.2
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
     "side": "defense",
-    "buy_type": "force",
-    "site": "mid",
-    "n": 2,
+    "buy_type": "half",
+    "site": "A",
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.889,
-    "round_win_rate": 0.39,
-    "avg_plant_time_sec": 53.7,
+    "plant_rate": 0.708,
+    "round_win_rate": 0.434,
+    "avg_plant_time_sec": 41.7,
+    "avg_pre_plant_utility": 3.7
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "half",
+    "site": "B",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.819,
+    "round_win_rate": 0.426,
+    "avg_plant_time_sec": 62.9,
+    "avg_pre_plant_utility": 3.6
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "half",
+    "site": "C",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.871,
+    "round_win_rate": 0.43,
+    "avg_plant_time_sec": 68,
     "avg_pre_plant_utility": 3.3
    },
    {
@@ -678,104 +718,65 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "half",
-    "site": "A",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.815,
-    "round_win_rate": 0.358,
-    "avg_plant_time_sec": 41,
-    "avg_pre_plant_utility": 3.8
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "B",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.635,
-    "round_win_rate": 0.496,
-    "avg_plant_time_sec": 62.9,
-    "avg_pre_plant_utility": 4.8
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "C",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.575,
-    "round_win_rate": 0.499,
-    "avg_plant_time_sec": 68.9,
-    "avg_pre_plant_utility": 3.5
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "half",
     "site": "mid",
     "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.786,
-    "round_win_rate": 0.485,
-    "avg_plant_time_sec": 37.8,
-    "avg_pre_plant_utility": 4.6
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "A",
-    "n": 7,
-    "low_sample": true,
-    "plant_rate": 0.708,
-    "round_win_rate": 0.604,
-    "avg_plant_time_sec": 41.7,
-    "avg_pre_plant_utility": 6.8
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "B",
-    "n": 11,
-    "low_sample": false,
-    "plant_rate": 0.819,
-    "round_win_rate": 0.595,
-    "avg_plant_time_sec": 62.9,
-    "avg_pre_plant_utility": 6.8
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "C",
-    "n": 7,
-    "low_sample": true,
-    "plant_rate": 0.871,
-    "round_win_rate": 0.6,
-    "avg_plant_time_sec": 68,
-    "avg_pre_plant_utility": 6.3
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "mid",
-    "n": 7,
     "low_sample": true,
     "plant_rate": 0.83,
-    "round_win_rate": 0.475,
+    "round_win_rate": 0.321,
     "avg_plant_time_sec": 68,
-    "avg_pre_plant_utility": 7.2
+    "avg_pre_plant_utility": 3.9
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "site": "A",
+    "n": 6,
+    "low_sample": true,
+    "plant_rate": 0.825,
+    "round_win_rate": 0.514,
+    "avg_plant_time_sec": 50.9,
+    "avg_pre_plant_utility": 5.8
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "site": "B",
+    "n": 6,
+    "low_sample": true,
+    "plant_rate": 0.555,
+    "round_win_rate": 0.467,
+    "avg_plant_time_sec": 40.4,
+    "avg_pre_plant_utility": 6.5
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "site": "C",
+    "n": 6,
+    "low_sample": true,
+    "plant_rate": 0.563,
+    "round_win_rate": 0.656,
+    "avg_plant_time_sec": 64.1,
+    "avg_pre_plant_utility": 7.7
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "site": "mid",
+    "n": 10,
+    "low_sample": false,
+    "plant_rate": 0.624,
+    "round_win_rate": 0.676,
+    "avg_plant_time_sec": 54.1,
+    "avg_pre_plant_utility": 8.5
    },
    {
     "team": "MOCK Alpha",
@@ -786,9 +787,9 @@
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.467,
+    "round_win_rate": 0.598,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 5.3
+    "avg_pre_plant_utility": 6
    },
    {
     "team": "MOCK Bravo",
@@ -796,11 +797,24 @@
     "side": "attack",
     "buy_type": "eco",
     "site": "A",
+    "n": 4,
+    "low_sample": true,
+    "plant_rate": 0.388,
+    "round_win_rate": 0.294,
+    "avg_plant_time_sec": 32.6,
+    "avg_pre_plant_utility": 1.2
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "eco",
+    "site": "B",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.404,
-    "round_win_rate": 0.11,
-    "avg_plant_time_sec": 28.3,
+    "plant_rate": 0.492,
+    "round_win_rate": 0.151,
+    "avg_plant_time_sec": 28.4,
     "avg_pre_plant_utility": 1.7
    },
    {
@@ -808,26 +822,13 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "eco",
-    "site": "B",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.46,
-    "round_win_rate": 0.278,
-    "avg_plant_time_sec": 30.8,
-    "avg_pre_plant_utility": 1.6
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
     "site": "C",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.49,
-    "round_win_rate": 0.091,
-    "avg_plant_time_sec": 32.9,
-    "avg_pre_plant_utility": 1.3
+    "plant_rate": 0.405,
+    "round_win_rate": 0.093,
+    "avg_plant_time_sec": 26,
+    "avg_pre_plant_utility": 0.7
    },
    {
     "team": "MOCK Bravo",
@@ -835,12 +836,12 @@
     "side": "attack",
     "buy_type": "eco",
     "site": "mid",
-    "n": 4,
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.339,
-    "round_win_rate": 0.144,
-    "avg_plant_time_sec": 39.5,
-    "avg_pre_plant_utility": 1.4
+    "plant_rate": 0.329,
+    "round_win_rate": 0.177,
+    "avg_plant_time_sec": 33.3,
+    "avg_pre_plant_utility": 0.8
    },
    {
     "team": "MOCK Bravo",
@@ -850,22 +851,9 @@
     "site": "A",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.674,
-    "round_win_rate": 0.412,
-    "avg_plant_time_sec": 47.3,
-    "avg_pre_plant_utility": 2.1
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "site": "B",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.628,
-    "round_win_rate": 0.279,
-    "avg_plant_time_sec": 38.3,
+    "plant_rate": 0.667,
+    "round_win_rate": 0.438,
+    "avg_plant_time_sec": 37.1,
     "avg_pre_plant_utility": 2.9
    },
    {
@@ -873,13 +861,26 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "force",
+    "site": "B",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.558,
+    "round_win_rate": 0.339,
+    "avg_plant_time_sec": 54.8,
+    "avg_pre_plant_utility": 2.4
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
     "site": "C",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.77,
-    "round_win_rate": 0.293,
-    "avg_plant_time_sec": 63.3,
-    "avg_pre_plant_utility": 4
+    "plant_rate": 0.599,
+    "round_win_rate": 0.367,
+    "avg_plant_time_sec": 63.9,
+    "avg_pre_plant_utility": 2.3
    },
    {
     "team": "MOCK Bravo",
@@ -889,23 +890,23 @@
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.662,
-    "round_win_rate": 0.317,
-    "avg_plant_time_sec": 67.9,
-    "avg_pre_plant_utility": 2.1
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "half",
-    "site": "A",
-    "n": 1,
-    "low_sample": true,
     "plant_rate": 0.748,
-    "round_win_rate": 0.343,
-    "avg_plant_time_sec": 39.9,
-    "avg_pre_plant_utility": 4
+    "round_win_rate": 0.405,
+    "avg_plant_time_sec": 59.4,
+    "avg_pre_plant_utility": 2.8
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "A",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.725,
+    "round_win_rate": 0.498,
+    "avg_plant_time_sec": 59.2,
+    "avg_pre_plant_utility": 3.6
    },
    {
     "team": "MOCK Bravo",
@@ -913,12 +914,12 @@
     "side": "attack",
     "buy_type": "half",
     "site": "B",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.839,
-    "round_win_rate": 0.326,
-    "avg_plant_time_sec": 54.8,
-    "avg_pre_plant_utility": 4.4
+    "plant_rate": 0.819,
+    "round_win_rate": 0.456,
+    "avg_plant_time_sec": 45.3,
+    "avg_pre_plant_utility": 4.8
    },
    {
     "team": "MOCK Bravo",
@@ -928,10 +929,10 @@
     "site": "C",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.794,
-    "round_win_rate": 0.382,
-    "avg_plant_time_sec": 38.4,
-    "avg_pre_plant_utility": 4.9
+    "plant_rate": 0.666,
+    "round_win_rate": 0.422,
+    "avg_plant_time_sec": 36.6,
+    "avg_pre_plant_utility": 3.6
    },
    {
     "team": "MOCK Bravo",
@@ -941,10 +942,10 @@
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.736,
-    "round_win_rate": 0.443,
-    "avg_plant_time_sec": 66.2,
-    "avg_pre_plant_utility": 3.2
+    "plant_rate": 0.821,
+    "round_win_rate": 0.347,
+    "avg_plant_time_sec": 52.9,
+    "avg_pre_plant_utility": 3.5
    },
    {
     "team": "MOCK Bravo",
@@ -952,51 +953,51 @@
     "side": "attack",
     "buy_type": "full",
     "site": "A",
-    "n": 5,
-    "low_sample": true,
-    "plant_rate": 0.823,
-    "round_win_rate": 0.518,
-    "avg_plant_time_sec": 67.5,
-    "avg_pre_plant_utility": 6.3
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "full",
-    "site": "B",
-    "n": 5,
-    "low_sample": true,
-    "plant_rate": 0.764,
-    "round_win_rate": 0.46,
-    "avg_plant_time_sec": 50.9,
-    "avg_pre_plant_utility": 8.1
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "full",
-    "site": "C",
-    "n": 4,
-    "low_sample": true,
-    "plant_rate": 0.633,
-    "round_win_rate": 0.568,
-    "avg_plant_time_sec": 48.4,
-    "avg_pre_plant_utility": 6.2
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "full",
-    "site": "mid",
     "n": 7,
     "low_sample": true,
-    "plant_rate": 0.842,
-    "round_win_rate": 0.647,
-    "avg_plant_time_sec": 57.6,
-    "avg_pre_plant_utility": 8
+    "plant_rate": 0.576,
+    "round_win_rate": 0.67,
+    "avg_plant_time_sec": 51.7,
+    "avg_pre_plant_utility": 7.3
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "B",
+    "n": 6,
+    "low_sample": true,
+    "plant_rate": 0.899,
+    "round_win_rate": 0.667,
+    "avg_plant_time_sec": 46.5,
+    "avg_pre_plant_utility": 7.4
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "C",
+    "n": 6,
+    "low_sample": true,
+    "plant_rate": 0.627,
+    "round_win_rate": 0.632,
+    "avg_plant_time_sec": 38.4,
+    "avg_pre_plant_utility": 6.7
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "full",
+    "site": "mid",
+    "n": 10,
+    "low_sample": false,
+    "plant_rate": 0.739,
+    "round_win_rate": 0.497,
+    "avg_plant_time_sec": 66.5,
+    "avg_pre_plant_utility": 7.8
    },
    {
     "team": "MOCK Bravo",
@@ -1007,9 +1008,9 @@
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.636,
+    "round_win_rate": 0.669,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 5.5
+    "avg_pre_plant_utility": 5.1
    },
    {
     "team": "MOCK Bravo",
@@ -1017,12 +1018,12 @@
     "side": "defense",
     "buy_type": "eco",
     "site": "A",
-    "n": 1,
+    "n": 3,
     "low_sample": true,
-    "plant_rate": 0.539,
-    "round_win_rate": 0.229,
-    "avg_plant_time_sec": 32.3,
-    "avg_pre_plant_utility": 0.8
+    "plant_rate": 0.59,
+    "round_win_rate": 0.152,
+    "avg_plant_time_sec": 31.3,
+    "avg_pre_plant_utility": 0.5
    },
    {
     "team": "MOCK Bravo",
@@ -1032,10 +1033,10 @@
     "site": "B",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.542,
-    "round_win_rate": 0.169,
-    "avg_plant_time_sec": 31.8,
-    "avg_pre_plant_utility": 1.5
+    "plant_rate": 0.532,
+    "round_win_rate": 0.191,
+    "avg_plant_time_sec": 30.7,
+    "avg_pre_plant_utility": 1
    },
    {
     "team": "MOCK Bravo",
@@ -1043,11 +1044,11 @@
     "side": "defense",
     "buy_type": "eco",
     "site": "C",
-    "n": 2,
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.569,
-    "round_win_rate": 0.139,
-    "avg_plant_time_sec": 27.6,
+    "plant_rate": 0.491,
+    "round_win_rate": 0.242,
+    "avg_plant_time_sec": 27,
     "avg_pre_plant_utility": 1.5
    },
    {
@@ -1058,10 +1059,10 @@
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.343,
-    "round_win_rate": 0.08,
-    "avg_plant_time_sec": 38.4,
-    "avg_pre_plant_utility": 1.4
+    "plant_rate": 0.332,
+    "round_win_rate": 0.183,
+    "avg_plant_time_sec": 24.8,
+    "avg_pre_plant_utility": 1.6
    },
    {
     "team": "MOCK Bravo",
@@ -1069,12 +1070,12 @@
     "side": "defense",
     "buy_type": "force",
     "site": "A",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.874,
-    "round_win_rate": 0.284,
-    "avg_plant_time_sec": 53,
-    "avg_pre_plant_utility": 2.8
+    "plant_rate": 0.758,
+    "round_win_rate": 0.426,
+    "avg_plant_time_sec": 59.1,
+    "avg_pre_plant_utility": 3.1
    },
    {
     "team": "MOCK Bravo",
@@ -1082,51 +1083,51 @@
     "side": "defense",
     "buy_type": "force",
     "site": "B",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.868,
-    "round_win_rate": 0.372,
-    "avg_plant_time_sec": 65.5,
-    "avg_pre_plant_utility": 3.9
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "C",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.868,
-    "round_win_rate": 0.313,
-    "avg_plant_time_sec": 39.1,
-    "avg_pre_plant_utility": 2.5
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "mid",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.824,
-    "round_win_rate": 0.332,
-    "avg_plant_time_sec": 38.6,
+    "plant_rate": 0.607,
+    "round_win_rate": 0.3,
+    "avg_plant_time_sec": 69.2,
     "avg_pre_plant_utility": 2.2
    },
    {
     "team": "MOCK Bravo",
     "map": "lotus",
     "side": "defense",
+    "buy_type": "force",
+    "site": "C",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.72,
+    "round_win_rate": 0.255,
+    "avg_plant_time_sec": 48.6,
+    "avg_pre_plant_utility": 3
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "force",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.732,
+    "round_win_rate": 0.341,
+    "avg_plant_time_sec": 42.2,
+    "avg_pre_plant_utility": 3
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "defense",
     "buy_type": "half",
     "site": "A",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.605,
-    "round_win_rate": 0.493,
-    "avg_plant_time_sec": 46.5,
-    "avg_pre_plant_utility": 3.8
+    "plant_rate": 0.769,
+    "round_win_rate": 0.422,
+    "avg_plant_time_sec": 37,
+    "avg_pre_plant_utility": 2.7
    },
    {
     "team": "MOCK Bravo",
@@ -1135,37 +1136,37 @@
     "buy_type": "half",
     "site": "B",
     "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.795,
+    "round_win_rate": 0.4,
+    "avg_plant_time_sec": 49.4,
+    "avg_pre_plant_utility": 4.6
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "half",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.696,
+    "round_win_rate": 0.345,
+    "avg_plant_time_sec": 59,
+    "avg_pre_plant_utility": 3.9
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "site": "A",
+    "n": 5,
     "low_sample": true,
     "plant_rate": 0.551,
-    "round_win_rate": 0.455,
-    "avg_plant_time_sec": 52.6,
-    "avg_pre_plant_utility": 3.7
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "C",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.657,
-    "round_win_rate": 0.427,
-    "avg_plant_time_sec": 60.7,
-    "avg_pre_plant_utility": 3.2
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "site": "A",
-    "n": 5,
-    "low_sample": true,
-    "plant_rate": 0.604,
-    "round_win_rate": 0.621,
-    "avg_plant_time_sec": 49.7,
-    "avg_pre_plant_utility": 5.3
+    "round_win_rate": 0.567,
+    "avg_plant_time_sec": 66.4,
+    "avg_pre_plant_utility": 8.2
    },
    {
     "team": "MOCK Bravo",
@@ -1173,12 +1174,12 @@
     "side": "defense",
     "buy_type": "full",
     "site": "B",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
-    "plant_rate": 0.57,
-    "round_win_rate": 0.587,
-    "avg_plant_time_sec": 65.8,
-    "avg_pre_plant_utility": 7.8
+    "plant_rate": 0.72,
+    "round_win_rate": 0.547,
+    "avg_plant_time_sec": 53.2,
+    "avg_pre_plant_utility": 8.3
    },
    {
     "team": "MOCK Bravo",
@@ -1188,10 +1189,10 @@
     "site": "C",
     "n": 5,
     "low_sample": true,
-    "plant_rate": 0.751,
-    "round_win_rate": 0.487,
-    "avg_plant_time_sec": 43.7,
-    "avg_pre_plant_utility": 8.9
+    "plant_rate": 0.828,
+    "round_win_rate": 0.514,
+    "avg_plant_time_sec": 65.1,
+    "avg_pre_plant_utility": 8.2
    },
    {
     "team": "MOCK Bravo",
@@ -1199,11 +1200,11 @@
     "side": "defense",
     "buy_type": "full",
     "site": "mid",
-    "n": 5,
+    "n": 4,
     "low_sample": true,
-    "plant_rate": 0.581,
-    "round_win_rate": 0.562,
-    "avg_plant_time_sec": 35.8,
+    "plant_rate": 0.813,
+    "round_win_rate": 0.634,
+    "avg_plant_time_sec": 59.6,
     "avg_pre_plant_utility": 6.6
    },
    {
@@ -1215,9 +1216,9 @@
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.565,
+    "round_win_rate": 0.652,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 7.1
+    "avg_pre_plant_utility": 5.7
    },
    {
     "team": "MOCK Bravo",
@@ -1227,10 +1228,10 @@
     "site": "A",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.546,
-    "round_win_rate": 0.255,
-    "avg_plant_time_sec": 27,
-    "avg_pre_plant_utility": 1.8
+    "plant_rate": 0.571,
+    "round_win_rate": 0.247,
+    "avg_plant_time_sec": 30.7,
+    "avg_pre_plant_utility": 1.4
    },
    {
     "team": "MOCK Bravo",
@@ -1238,12 +1239,12 @@
     "side": "attack",
     "buy_type": "eco",
     "site": "B",
-    "n": 5,
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.536,
-    "round_win_rate": 0.245,
-    "avg_plant_time_sec": 36.4,
-    "avg_pre_plant_utility": 1.6
+    "plant_rate": 0.535,
+    "round_win_rate": 0.188,
+    "avg_plant_time_sec": 31.4,
+    "avg_pre_plant_utility": 1.4
    },
    {
     "team": "MOCK Bravo",
@@ -1251,12 +1252,12 @@
     "side": "attack",
     "buy_type": "eco",
     "site": "mid",
-    "n": 2,
+    "n": 4,
     "low_sample": true,
-    "plant_rate": 0.421,
-    "round_win_rate": 0.273,
-    "avg_plant_time_sec": 25.1,
-    "avg_pre_plant_utility": 0.9
+    "plant_rate": 0.304,
+    "round_win_rate": 0.162,
+    "avg_plant_time_sec": 35.3,
+    "avg_pre_plant_utility": 1.2
    },
    {
     "team": "MOCK Bravo",
@@ -1264,11 +1265,11 @@
     "side": "attack",
     "buy_type": "force",
     "site": "A",
-    "n": 2,
+    "n": 3,
     "low_sample": true,
-    "plant_rate": 0.667,
-    "round_win_rate": 0.372,
-    "avg_plant_time_sec": 48.5,
+    "plant_rate": 0.783,
+    "round_win_rate": 0.353,
+    "avg_plant_time_sec": 65.6,
     "avg_pre_plant_utility": 3.9
    },
    {
@@ -1277,51 +1278,51 @@
     "side": "attack",
     "buy_type": "force",
     "site": "B",
-    "n": 4,
-    "low_sample": true,
-    "plant_rate": 0.655,
-    "round_win_rate": 0.399,
-    "avg_plant_time_sec": 35.5,
-    "avg_pre_plant_utility": 3.1
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "force",
-    "site": "mid",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.57,
-    "round_win_rate": 0.407,
-    "avg_plant_time_sec": 39.8,
-    "avg_pre_plant_utility": 2.8
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "half",
-    "site": "A",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.59,
-    "round_win_rate": 0.49,
-    "avg_plant_time_sec": 39.6,
+    "plant_rate": 0.755,
+    "round_win_rate": 0.449,
+    "avg_plant_time_sec": 48.7,
     "avg_pre_plant_utility": 4
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
+    "buy_type": "force",
+    "site": "mid",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.584,
+    "round_win_rate": 0.369,
+    "avg_plant_time_sec": 60.5,
+    "avg_pre_plant_utility": 2.3
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "attack",
+    "buy_type": "half",
+    "site": "A",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.884,
+    "round_win_rate": 0.307,
+    "avg_plant_time_sec": 49.1,
+    "avg_pre_plant_utility": 3.8
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "attack",
     "buy_type": "half",
     "site": "B",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.795,
-    "round_win_rate": 0.488,
-    "avg_plant_time_sec": 52.7,
-    "avg_pre_plant_utility": 3.3
+    "plant_rate": 0.65,
+    "round_win_rate": 0.342,
+    "avg_plant_time_sec": 56.4,
+    "avg_pre_plant_utility": 3.4
    },
    {
     "team": "MOCK Bravo",
@@ -1329,12 +1330,12 @@
     "side": "attack",
     "buy_type": "half",
     "site": "mid",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.809,
-    "round_win_rate": 0.373,
-    "avg_plant_time_sec": 67.8,
-    "avg_pre_plant_utility": 4.9
+    "plant_rate": 0.579,
+    "round_win_rate": 0.366,
+    "avg_plant_time_sec": 58.2,
+    "avg_pre_plant_utility": 2.8
    },
    {
     "team": "MOCK Bravo",
@@ -1342,12 +1343,12 @@
     "side": "attack",
     "buy_type": "full",
     "site": "A",
-    "n": 7,
-    "low_sample": true,
-    "plant_rate": 0.772,
-    "round_win_rate": 0.511,
-    "avg_plant_time_sec": 58.4,
-    "avg_pre_plant_utility": 6.6
+    "n": 12,
+    "low_sample": false,
+    "plant_rate": 0.592,
+    "round_win_rate": 0.626,
+    "avg_plant_time_sec": 65.6,
+    "avg_pre_plant_utility": 7.6
    },
    {
     "team": "MOCK Bravo",
@@ -1355,12 +1356,12 @@
     "side": "attack",
     "buy_type": "full",
     "site": "B",
-    "n": 10,
-    "low_sample": false,
-    "plant_rate": 0.746,
-    "round_win_rate": 0.566,
-    "avg_plant_time_sec": 36.4,
-    "avg_pre_plant_utility": 6.7
+    "n": 8,
+    "low_sample": true,
+    "plant_rate": 0.594,
+    "round_win_rate": 0.477,
+    "avg_plant_time_sec": 63,
+    "avg_pre_plant_utility": 5.7
    },
    {
     "team": "MOCK Bravo",
@@ -1368,12 +1369,12 @@
     "side": "attack",
     "buy_type": "full",
     "site": "mid",
-    "n": 6,
+    "n": 7,
     "low_sample": true,
-    "plant_rate": 0.788,
-    "round_win_rate": 0.477,
-    "avg_plant_time_sec": 50.4,
-    "avg_pre_plant_utility": 8.2
+    "plant_rate": 0.806,
+    "round_win_rate": 0.549,
+    "avg_plant_time_sec": 59.7,
+    "avg_pre_plant_utility": 5.1
    },
    {
     "team": "MOCK Bravo",
@@ -1384,61 +1385,61 @@
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.541,
+    "round_win_rate": 0.514,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 8.7
+    "avg_pre_plant_utility": 7.3
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
     "buy_type": "eco",
+    "site": "A",
+    "n": 2,
+    "low_sample": true,
+    "plant_rate": 0.33,
+    "round_win_rate": 0.201,
+    "avg_plant_time_sec": 24,
+    "avg_pre_plant_utility": 0.5
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "B",
+    "n": 5,
+    "low_sample": true,
+    "plant_rate": 0.526,
+    "round_win_rate": 0.093,
+    "avg_plant_time_sec": 23.7,
+    "avg_pre_plant_utility": 0.6
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "eco",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.585,
+    "round_win_rate": 0.086,
+    "avg_plant_time_sec": 22.9,
+    "avg_pre_plant_utility": 1.7
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "force",
     "site": "A",
     "n": 4,
     "low_sample": true,
-    "plant_rate": 0.318,
-    "round_win_rate": 0.255,
-    "avg_plant_time_sec": 25,
-    "avg_pre_plant_utility": 0.7
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "B",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.529,
-    "round_win_rate": 0.273,
-    "avg_plant_time_sec": 33.9,
-    "avg_pre_plant_utility": 0.7
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "site": "mid",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.335,
-    "round_win_rate": 0.256,
-    "avg_plant_time_sec": 25.1,
-    "avg_pre_plant_utility": 1.6
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "force",
-    "site": "A",
-    "n": 2,
-    "low_sample": true,
-    "plant_rate": 0.647,
-    "round_win_rate": 0.363,
-    "avg_plant_time_sec": 67.9,
-    "avg_pre_plant_utility": 2.5
+    "plant_rate": 0.84,
+    "round_win_rate": 0.287,
+    "avg_plant_time_sec": 36.6,
+    "avg_pre_plant_utility": 3.3
    },
    {
     "team": "MOCK Bravo",
@@ -1448,10 +1449,10 @@
     "site": "B",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.622,
-    "round_win_rate": 0.388,
-    "avg_plant_time_sec": 61.8,
-    "avg_pre_plant_utility": 2.5
+    "plant_rate": 0.792,
+    "round_win_rate": 0.425,
+    "avg_plant_time_sec": 64.6,
+    "avg_pre_plant_utility": 3.2
    },
    {
     "team": "MOCK Bravo",
@@ -1459,37 +1460,11 @@
     "side": "defense",
     "buy_type": "force",
     "site": "mid",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.562,
-    "round_win_rate": 0.355,
-    "avg_plant_time_sec": 66,
-    "avg_pre_plant_utility": 3.9
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "A",
     "n": 2,
     "low_sample": true,
-    "plant_rate": 0.733,
-    "round_win_rate": 0.489,
-    "avg_plant_time_sec": 59.7,
-    "avg_pre_plant_utility": 3.7
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "half",
-    "site": "B",
-    "n": 1,
-    "low_sample": true,
-    "plant_rate": 0.636,
-    "round_win_rate": 0.443,
-    "avg_plant_time_sec": 35.2,
+    "plant_rate": 0.777,
+    "round_win_rate": 0.278,
+    "avg_plant_time_sec": 47.4,
     "avg_pre_plant_utility": 3
    },
    {
@@ -1497,26 +1472,52 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "half",
-    "site": "mid",
+    "site": "A",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.804,
-    "round_win_rate": 0.477,
-    "avg_plant_time_sec": 50.1,
+    "plant_rate": 0.837,
+    "round_win_rate": 0.391,
+    "avg_plant_time_sec": 65.8,
     "avg_pre_plant_utility": 4.8
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
+    "buy_type": "half",
+    "site": "B",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.796,
+    "round_win_rate": 0.304,
+    "avg_plant_time_sec": 65.7,
+    "avg_pre_plant_utility": 4.3
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "half",
+    "site": "mid",
+    "n": 1,
+    "low_sample": true,
+    "plant_rate": 0.713,
+    "round_win_rate": 0.365,
+    "avg_plant_time_sec": 63.1,
+    "avg_pre_plant_utility": 3.5
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
     "buy_type": "full",
     "site": "A",
-    "n": 9,
+    "n": 8,
     "low_sample": true,
-    "plant_rate": 0.712,
-    "round_win_rate": 0.6,
-    "avg_plant_time_sec": 55.5,
-    "avg_pre_plant_utility": 6.6
+    "plant_rate": 0.896,
+    "round_win_rate": 0.595,
+    "avg_plant_time_sec": 67.8,
+    "avg_pre_plant_utility": 7.6
    },
    {
     "team": "MOCK Bravo",
@@ -1524,12 +1525,12 @@
     "side": "defense",
     "buy_type": "full",
     "site": "B",
-    "n": 6,
-    "low_sample": true,
-    "plant_rate": 0.647,
-    "round_win_rate": 0.487,
-    "avg_plant_time_sec": 53,
-    "avg_pre_plant_utility": 8.9
+    "n": 12,
+    "low_sample": false,
+    "plant_rate": 0.867,
+    "round_win_rate": 0.662,
+    "avg_plant_time_sec": 64.9,
+    "avg_pre_plant_utility": 6.5
    },
    {
     "team": "MOCK Bravo",
@@ -1537,12 +1538,12 @@
     "side": "defense",
     "buy_type": "full",
     "site": "mid",
-    "n": 6,
+    "n": 7,
     "low_sample": true,
-    "plant_rate": 0.615,
-    "round_win_rate": 0.513,
-    "avg_plant_time_sec": 65.1,
-    "avg_pre_plant_utility": 5.4
+    "plant_rate": 0.709,
+    "round_win_rate": 0.642,
+    "avg_plant_time_sec": 64.8,
+    "avg_pre_plant_utility": 7.5
    },
    {
     "team": "MOCK Bravo",
@@ -1553,9 +1554,9 @@
     "n": 1,
     "low_sample": true,
     "plant_rate": 0,
-    "round_win_rate": 0.5,
+    "round_win_rate": 0.586,
     "avg_plant_time_sec": null,
-    "avg_pre_plant_utility": 6.7
+    "avg_pre_plant_utility": 8.4
    },
    {
     "team": "MOCK Charlie",
@@ -1565,10 +1566,10 @@
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.511,
-    "round_win_rate": 0.085,
-    "avg_plant_time_sec": 37.8,
-    "avg_pre_plant_utility": 1.6
+    "plant_rate": 0.435,
+    "round_win_rate": 0.281,
+    "avg_plant_time_sec": 25.4,
+    "avg_pre_plant_utility": 1.1
    },
    {
     "team": "MOCK Charlie",
@@ -1578,23 +1579,23 @@
     "site": "mid",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.687,
-    "round_win_rate": 0.427,
-    "avg_plant_time_sec": 44.5,
-    "avg_pre_plant_utility": 3
+    "plant_rate": 0.707,
+    "round_win_rate": 0.401,
+    "avg_plant_time_sec": 56.3,
+    "avg_pre_plant_utility": 2.5
    },
    {
     "team": "MOCK Charlie",
     "map": "ascent",
     "side": "defense",
     "buy_type": "half",
-    "site": "mid",
+    "site": "B",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.782,
-    "round_win_rate": 0.481,
-    "avg_plant_time_sec": 67.3,
-    "avg_pre_plant_utility": 4.6
+    "plant_rate": 0.891,
+    "round_win_rate": 0.377,
+    "avg_plant_time_sec": 39.2,
+    "avg_pre_plant_utility": 3
    },
    {
     "team": "MOCK Charlie",
@@ -1602,12 +1603,12 @@
     "side": "defense",
     "buy_type": "full",
     "site": "A",
-    "n": 1,
+    "n": 2,
     "low_sample": true,
-    "plant_rate": 0.848,
-    "round_win_rate": 0.592,
-    "avg_plant_time_sec": 55.7,
-    "avg_pre_plant_utility": 8.4
+    "plant_rate": 0.561,
+    "round_win_rate": 0.547,
+    "avg_plant_time_sec": 43.2,
+    "avg_pre_plant_utility": 8.3
    },
    {
     "team": "MOCK Charlie",
@@ -1617,10 +1618,10 @@
     "site": "B",
     "n": 1,
     "low_sample": true,
-    "plant_rate": 0.628,
-    "round_win_rate": 0.62,
-    "avg_plant_time_sec": 42.2,
-    "avg_pre_plant_utility": 5.1
+    "plant_rate": 0.699,
+    "round_win_rate": 0.583,
+    "avg_plant_time_sec": 65.5,
+    "avg_pre_plant_utility": 5.2
    },
    {
     "team": "MOCK Charlie",
@@ -1628,12 +1629,12 @@
     "side": "defense",
     "buy_type": "full",
     "site": "mid",
-    "n": 2,
+    "n": 1,
     "low_sample": true,
-    "plant_rate": 0.617,
-    "round_win_rate": 0.676,
-    "avg_plant_time_sec": 64.1,
-    "avg_pre_plant_utility": 7.4
+    "plant_rate": 0.718,
+    "round_win_rate": 0.658,
+    "avg_plant_time_sec": 68.6,
+    "avg_pre_plant_utility": 6.9
    }
   ],
   "credit_buckets": [
@@ -1645,8 +1646,8 @@
     "low_sample": false,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.11,
-    "eco_rate": 0.834
+    "force_rate": 0.114,
+    "eco_rate": 0.879
    },
    {
     "team": "MOCK Alpha",
@@ -1656,8 +1657,8 @@
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.564,
-    "eco_rate": 0.335
+    "force_rate": 0.558,
+    "eco_rate": 0.333
    },
    {
     "team": "MOCK Alpha",
@@ -1667,8 +1668,8 @@
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.521,
-    "eco_rate": 0.121
+    "force_rate": 0.483,
+    "eco_rate": 0.15
    },
    {
     "team": "MOCK Alpha",
@@ -1678,8 +1679,8 @@
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.255,
-    "eco_rate": 0.041
+    "force_rate": 0.348,
+    "eco_rate": 0.045
    },
    {
     "team": "MOCK Alpha",
@@ -1689,62 +1690,62 @@
     "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.045,
+    "force_rate": 0.057,
     "eco_rate": 0
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "n": 13,
+    "n": 10,
     "low_sample": false,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.096,
-    "eco_rate": 0.784
+    "force_rate": 0.101,
+    "eco_rate": 0.697
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.598,
-    "eco_rate": 0.361
+    "force_rate": 0.498,
+    "eco_rate": 0.329
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.545,
-    "eco_rate": 0.128
+    "force_rate": 0.447,
+    "eco_rate": 0.136
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.299,
-    "eco_rate": 0.054
+    "force_rate": 0.263,
+    "eco_rate": 0.048
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "n": 18,
+    "n": 14,
     "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.053,
+    "force_rate": 0.06,
     "eco_rate": 0
    },
    {
@@ -1755,8 +1756,8 @@
     "low_sample": false,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.095,
-    "eco_rate": 0.84
+    "force_rate": 0.082,
+    "eco_rate": 0.779
    },
    {
     "team": "MOCK Alpha",
@@ -1766,8 +1767,8 @@
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.485,
-    "eco_rate": 0.28
+    "force_rate": 0.518,
+    "eco_rate": 0.311
    },
    {
     "team": "MOCK Alpha",
@@ -1777,8 +1778,8 @@
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.565,
-    "eco_rate": 0.143
+    "force_rate": 0.568,
+    "eco_rate": 0.133
    },
    {
     "team": "MOCK Alpha",
@@ -1788,128 +1789,128 @@
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.259,
-    "eco_rate": 0.054
+    "force_rate": 0.281,
+    "eco_rate": 0.043
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
     "side": "attack",
-    "n": 14,
-    "low_sample": false,
-    "starting_credit_min": 25000,
-    "starting_credit_max": 45000,
-    "force_rate": 0.049,
-    "eco_rate": 0
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
     "n": 13,
     "low_sample": false,
-    "starting_credit_min": 0,
-    "starting_credit_max": 9999,
-    "force_rate": 0.113,
-    "eco_rate": 0.793
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "n": 8,
-    "low_sample": true,
-    "starting_credit_min": 10000,
-    "starting_credit_max": 14999,
-    "force_rate": 0.561,
-    "eco_rate": 0.382
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "n": 8,
-    "low_sample": true,
-    "starting_credit_min": 15000,
-    "starting_credit_max": 19999,
-    "force_rate": 0.508,
-    "eco_rate": 0.135
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "n": 8,
-    "low_sample": true,
-    "starting_credit_min": 20000,
-    "starting_credit_max": 24999,
-    "force_rate": 0.328,
-    "eco_rate": 0.051
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "defense",
-    "n": 17,
-    "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.044,
+    "force_rate": 0.052,
     "eco_rate": 0
    },
    {
-    "team": "MOCK Bravo",
+    "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "attack",
-    "n": 9,
-    "low_sample": true,
+    "side": "defense",
+    "n": 11,
+    "low_sample": false,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.116,
-    "eco_rate": 0.732
+    "force_rate": 0.1,
+    "eco_rate": 0.763
    },
    {
-    "team": "MOCK Bravo",
+    "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "attack",
-    "n": 6,
+    "side": "defense",
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.59,
-    "eco_rate": 0.353
+    "force_rate": 0.431,
+    "eco_rate": 0.332
    },
    {
-    "team": "MOCK Bravo",
+    "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "attack",
-    "n": 6,
+    "side": "defense",
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.474,
-    "eco_rate": 0.121
+    "force_rate": 0.534,
+    "eco_rate": 0.164
    },
    {
-    "team": "MOCK Bravo",
+    "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "attack",
-    "n": 6,
+    "side": "defense",
+    "n": 7,
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.254,
+    "force_rate": 0.329,
     "eco_rate": 0.052
    },
    {
-    "team": "MOCK Bravo",
+    "team": "MOCK Alpha",
     "map": "lotus",
-    "side": "attack",
-    "n": 12,
+    "side": "defense",
+    "n": 15,
     "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.056,
+    "force_rate": 0.047,
+    "eco_rate": 0
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "n": 11,
+    "low_sample": false,
+    "starting_credit_min": 0,
+    "starting_credit_max": 9999,
+    "force_rate": 0.109,
+    "eco_rate": 0.688
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "n": 8,
+    "low_sample": true,
+    "starting_credit_min": 10000,
+    "starting_credit_max": 14999,
+    "force_rate": 0.434,
+    "eco_rate": 0.377
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "n": 8,
+    "low_sample": true,
+    "starting_credit_min": 15000,
+    "starting_credit_max": 19999,
+    "force_rate": 0.533,
+    "eco_rate": 0.143
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "n": 7,
+    "low_sample": true,
+    "starting_credit_min": 20000,
+    "starting_credit_max": 24999,
+    "force_rate": 0.313,
+    "eco_rate": 0.054
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "n": 15,
+    "low_sample": false,
+    "starting_credit_min": 25000,
+    "starting_credit_max": 45000,
+    "force_rate": 0.059,
     "eco_rate": 0
    },
    {
@@ -1920,8 +1921,8 @@
     "low_sample": true,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.109,
-    "eco_rate": 0.826
+    "force_rate": 0.11,
+    "eco_rate": 0.758
    },
    {
     "team": "MOCK Bravo",
@@ -1931,8 +1932,8 @@
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.549,
-    "eco_rate": 0.329
+    "force_rate": 0.588,
+    "eco_rate": 0.318
    },
    {
     "team": "MOCK Bravo",
@@ -1942,8 +1943,8 @@
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.585,
-    "eco_rate": 0.144
+    "force_rate": 0.63,
+    "eco_rate": 0.164
    },
    {
     "team": "MOCK Bravo",
@@ -1953,8 +1954,8 @@
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.247,
-    "eco_rate": 0.041
+    "force_rate": 0.32,
+    "eco_rate": 0.04
    },
    {
     "team": "MOCK Bravo",
@@ -1964,29 +1965,29 @@
     "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.041,
+    "force_rate": 0.045,
     "eco_rate": 0
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
-    "n": 10,
+    "n": 11,
     "low_sample": false,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.077,
-    "eco_rate": 0.923
+    "force_rate": 0.103,
+    "eco_rate": 0.846
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
-    "n": 7,
+    "n": 8,
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.507,
+    "force_rate": 0.455,
     "eco_rate": 0.322
    },
    {
@@ -1997,8 +1998,8 @@
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.486,
-    "eco_rate": 0.133
+    "force_rate": 0.553,
+    "eco_rate": 0.127
    },
    {
     "team": "MOCK Bravo",
@@ -2008,63 +2009,19 @@
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.281,
-    "eco_rate": 0.049
+    "force_rate": 0.262,
+    "eco_rate": 0.055
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
-    "n": 14,
+    "n": 15,
     "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.047,
+    "force_rate": 0.057,
     "eco_rate": 0
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "n": 8,
-    "low_sample": true,
-    "starting_credit_min": 0,
-    "starting_credit_max": 9999,
-    "force_rate": 0.106,
-    "eco_rate": 0.831
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "n": 6,
-    "low_sample": true,
-    "starting_credit_min": 10000,
-    "starting_credit_max": 14999,
-    "force_rate": 0.471,
-    "eco_rate": 0.295
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "n": 6,
-    "low_sample": true,
-    "starting_credit_min": 15000,
-    "starting_credit_max": 19999,
-    "force_rate": 0.584,
-    "eco_rate": 0.142
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "n": 6,
-    "low_sample": true,
-    "starting_credit_min": 20000,
-    "starting_credit_max": 24999,
-    "force_rate": 0.308,
-    "eco_rate": 0.054
    },
    {
     "team": "MOCK Bravo",
@@ -2072,9 +2029,53 @@
     "side": "defense",
     "n": 11,
     "low_sample": false,
+    "starting_credit_min": 0,
+    "starting_credit_max": 9999,
+    "force_rate": 0.087,
+    "eco_rate": 0.859
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "n": 7,
+    "low_sample": true,
+    "starting_credit_min": 10000,
+    "starting_credit_max": 14999,
+    "force_rate": 0.56,
+    "eco_rate": 0.312
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "n": 7,
+    "low_sample": true,
+    "starting_credit_min": 15000,
+    "starting_credit_max": 19999,
+    "force_rate": 0.595,
+    "eco_rate": 0.124
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "n": 7,
+    "low_sample": true,
+    "starting_credit_min": 20000,
+    "starting_credit_max": 24999,
+    "force_rate": 0.323,
+    "eco_rate": 0.053
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "n": 15,
+    "low_sample": false,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.059,
+    "force_rate": 0.055,
     "eco_rate": 0
    },
    {
@@ -2085,8 +2086,8 @@
     "low_sample": true,
     "starting_credit_min": 0,
     "starting_credit_max": 9999,
-    "force_rate": 0.118,
-    "eco_rate": 0.873
+    "force_rate": 0.108,
+    "eco_rate": 0.731
    },
    {
     "team": "MOCK Charlie",
@@ -2096,8 +2097,8 @@
     "low_sample": true,
     "starting_credit_min": 10000,
     "starting_credit_max": 14999,
-    "force_rate": 0.447,
-    "eco_rate": 0.359
+    "force_rate": 0.449,
+    "eco_rate": 0.304
    },
    {
     "team": "MOCK Charlie",
@@ -2107,8 +2108,8 @@
     "low_sample": true,
     "starting_credit_min": 15000,
     "starting_credit_max": 19999,
-    "force_rate": 0.566,
-    "eco_rate": 0.161
+    "force_rate": 0.552,
+    "eco_rate": 0.122
    },
    {
     "team": "MOCK Charlie",
@@ -2118,8 +2119,8 @@
     "low_sample": true,
     "starting_credit_min": 20000,
     "starting_credit_max": 24999,
-    "force_rate": 0.262,
-    "eco_rate": 0.051
+    "force_rate": 0.26,
+    "eco_rate": 0.044
    },
    {
     "team": "MOCK Charlie",
@@ -2129,7 +2130,7 @@
     "low_sample": true,
     "starting_credit_min": 25000,
     "starting_credit_max": 45000,
-    "force_rate": 0.056,
+    "force_rate": 0.049,
     "eco_rate": 0
    }
   ],
@@ -2140,95 +2141,95 @@
     "side": "attack",
     "n": 6,
     "low_sample": true,
-    "avg_weapon_spend": 1074,
-    "avg_shield_spend": 425,
-    "avg_ability_charges_used": 6.9,
-    "sheriff_rate": 0.079,
-    "light_shield_rate": 0.688
+    "avg_weapon_spend": 805,
+    "avg_shield_spend": 728,
+    "avg_ability_charges_used": 6.5,
+    "sheriff_rate": 0.141,
+    "light_shield_rate": 0.467
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
-    "side": "defense",
-    "n": 8,
-    "low_sample": true,
-    "avg_weapon_spend": 692,
-    "avg_shield_spend": 649,
-    "avg_ability_charges_used": 8.1,
-    "sheriff_rate": 0.009,
-    "light_shield_rate": 0.254
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
-    "side": "attack",
-    "n": 7,
-    "low_sample": true,
-    "avg_weapon_spend": 756,
-    "avg_shield_spend": 861,
-    "avg_ability_charges_used": 8.5,
-    "sheriff_rate": 0.033,
-    "light_shield_rate": 0.642
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "lotus",
     "side": "defense",
     "n": 6,
     "low_sample": true,
-    "avg_weapon_spend": 1163,
-    "avg_shield_spend": 527,
-    "avg_ability_charges_used": 5.6,
-    "sheriff_rate": 0.152,
-    "light_shield_rate": 0.499
+    "avg_weapon_spend": 1424,
+    "avg_shield_spend": 745,
+    "avg_ability_charges_used": 5.7,
+    "sheriff_rate": 0.215,
+    "light_shield_rate": 0.729
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "attack",
+    "n": 7,
+    "low_sample": true,
+    "avg_weapon_spend": 1343,
+    "avg_shield_spend": 727,
+    "avg_ability_charges_used": 8.9,
+    "sheriff_rate": 0.231,
+    "light_shield_rate": 0.442
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "n": 5,
+    "low_sample": true,
+    "avg_weapon_spend": 884,
+    "avg_shield_spend": 1313,
+    "avg_ability_charges_used": 6.7,
+    "sheriff_rate": 0.27,
+    "light_shield_rate": 0.495
    },
    {
     "team": "MOCK Bravo",
     "map": "lotus",
+    "side": "attack",
+    "n": 8,
+    "low_sample": true,
+    "avg_weapon_spend": 848,
+    "avg_shield_spend": 529,
+    "avg_ability_charges_used": 5.2,
+    "sheriff_rate": 0.235,
+    "light_shield_rate": 0.445
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "defense",
+    "n": 7,
+    "low_sample": true,
+    "avg_weapon_spend": 931,
+    "avg_shield_spend": 1015,
+    "avg_ability_charges_used": 6.5,
+    "sheriff_rate": 0.012,
+    "light_shield_rate": 0.454
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
     "side": "attack",
     "n": 5,
     "low_sample": true,
-    "avg_weapon_spend": 956,
-    "avg_shield_spend": 626,
-    "avg_ability_charges_used": 6,
-    "sheriff_rate": 0.115,
-    "light_shield_rate": 0.244
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "defense",
-    "n": 7,
-    "low_sample": true,
-    "avg_weapon_spend": 1368,
-    "avg_shield_spend": 817,
-    "avg_ability_charges_used": 4.1,
-    "sheriff_rate": 0.139,
-    "light_shield_rate": 0.202
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "n": 7,
-    "low_sample": true,
-    "avg_weapon_spend": 630,
-    "avg_shield_spend": 1427,
-    "avg_ability_charges_used": 8.9,
-    "sheriff_rate": 0.041,
-    "light_shield_rate": 0.559
+    "avg_weapon_spend": 740,
+    "avg_shield_spend": 878,
+    "avg_ability_charges_used": 8.4,
+    "sheriff_rate": 0.075,
+    "light_shield_rate": 0.506
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
-    "n": 8,
+    "n": 7,
     "low_sample": true,
-    "avg_weapon_spend": 576,
-    "avg_shield_spend": 936,
-    "avg_ability_charges_used": 4.7,
-    "sheriff_rate": 0.083,
-    "light_shield_rate": 0.49
+    "avg_weapon_spend": 907,
+    "avg_shield_spend": 494,
+    "avg_ability_charges_used": 7.5,
+    "sheriff_rate": 0.127,
+    "light_shield_rate": 0.706
    },
    {
     "team": "MOCK Charlie",
@@ -2236,11 +2237,11 @@
     "side": "defense",
     "n": 2,
     "low_sample": true,
-    "avg_weapon_spend": 589,
-    "avg_shield_spend": 1173,
-    "avg_ability_charges_used": 8.3,
-    "sheriff_rate": 0.207,
-    "light_shield_rate": 0.268
+    "avg_weapon_spend": 1374,
+    "avg_shield_spend": 808,
+    "avg_ability_charges_used": 8.4,
+    "sheriff_rate": 0.231,
+    "light_shield_rate": 0.637
    }
   ]
  },
@@ -2251,7 +2252,8 @@
    "source": "MOCK fixture (scripts/make-scouting-mock.ts): synthetic numbers, not match data",
    "exclusions": [
     "pistol rounds are excluded from buy-type rows",
-    "overtime rounds are excluded"
+    "overtime rounds are excluded",
+    "VCT Americas 2025 (1-second sampling) is excluded from timing and position metrics only"
    ]
   },
   "rows": [
@@ -2297,12 +2299,12 @@
     "n": 6,
     "low_sample": true,
     "tactic_tag": "Default, A lean",
-    "tag_rate": 0.378,
+    "tag_rate": 0.435,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.567,
-     "avg_pre_plant_utility": 3,
-     "avg_plant_time_sec": 48.4
+     "plant_rate": 0.657,
+     "avg_pre_plant_utility": 3.8,
+     "avg_plant_time_sec": 41.8
     },
     "counter": "Keep a rotator ready for a late A hit"
    },
@@ -2313,13 +2315,13 @@
     "buy_type": "full",
     "n": 26,
     "low_sample": false,
-    "tactic_tag": "Utility-heavy A execute",
-    "tag_rate": 0.474,
+    "tactic_tag": "Utility-heavy B execute",
+    "tag_rate": 0.517,
     "evidence": {
-     "site": "A",
-     "plant_rate": 0.771,
-     "avg_pre_plant_utility": 8.3,
-     "avg_plant_time_sec": 69.4
+     "site": "B",
+     "plant_rate": 0.56,
+     "avg_pre_plant_utility": 7.7,
+     "avg_plant_time_sec": 59.2
     },
     "counter": "Delay with retake utility instead of contesting the execute"
    },
@@ -2328,15 +2330,15 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "eco",
-    "n": 11,
-    "low_sample": false,
+    "n": 9,
+    "low_sample": true,
     "tactic_tag": "Stack A",
-    "tag_rate": 0.829,
+    "tag_rate": 0.661,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.4,
-     "avg_pre_plant_utility": 1.8,
-     "avg_plant_time_sec": 33.9
+     "plant_rate": 0.57,
+     "avg_pre_plant_utility": 1.2,
+     "avg_plant_time_sec": 39.4
     },
     "counter": "Fake A, then hit the other site"
    },
@@ -2347,13 +2349,30 @@
     "buy_type": "force",
     "n": 8,
     "low_sample": true,
+    "tactic_tag": "Stack B",
+    "tag_rate": 0.588,
+    "evidence": {
+     "site": "B",
+     "plant_rate": 0.849,
+     "avg_pre_plant_utility": 3.8,
+     "avg_plant_time_sec": 59.7
+    },
+    "counter": "Fake B, then hit the other site"
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "half",
+    "n": 4,
+    "low_sample": true,
     "tactic_tag": "Stack mid",
-    "tag_rate": 0.618,
+    "tag_rate": 0.564,
     "evidence": {
      "site": "mid",
-     "plant_rate": 0.616,
-     "avg_pre_plant_utility": 2.5,
-     "avg_plant_time_sec": 62.2
+     "plant_rate": 0.601,
+     "avg_pre_plant_utility": 3.7,
+     "avg_plant_time_sec": 69.2
     },
     "counter": "Fake mid, then hit the other site"
    },
@@ -2361,33 +2380,16 @@
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
-    "buy_type": "half",
-    "n": 6,
-    "low_sample": true,
-    "tactic_tag": "Standard spread",
-    "tag_rate": 0.502,
-    "evidence": {
-     "site": "A",
-     "plant_rate": 0.802,
-     "avg_pre_plant_utility": 4.5,
-     "avg_plant_time_sec": 66.9
-    },
-    "counter": "Win early picks; no stacked site to punish"
-   },
-   {
-    "team": "MOCK Alpha",
-    "map": "ascent",
-    "side": "defense",
     "buy_type": "full",
-    "n": 33,
+    "n": 24,
     "low_sample": false,
     "tactic_tag": "Stack mid",
-    "tag_rate": 0.588,
+    "tag_rate": 0.451,
     "evidence": {
      "site": "mid",
-     "plant_rate": 0.635,
-     "avg_pre_plant_utility": 6.2,
-     "avg_plant_time_sec": 39.3
+     "plant_rate": 0.687,
+     "avg_pre_plant_utility": 8.7,
+     "avg_plant_time_sec": 35.7
     },
     "counter": "Fake mid, then hit the other site"
    },
@@ -2396,17 +2398,17 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "eco",
-    "n": 8,
+    "n": 7,
     "low_sample": true,
-    "tactic_tag": "Fast hit A",
-    "tag_rate": 0.608,
+    "tactic_tag": "Fast hit mid",
+    "tag_rate": 0.599,
     "evidence": {
-     "site": "A",
-     "plant_rate": 0.453,
-     "avg_pre_plant_utility": 2,
-     "avg_plant_time_sec": 31.3
+     "site": "mid",
+     "plant_rate": 0.307,
+     "avg_pre_plant_utility": 0.8,
+     "avg_plant_time_sec": 28.7
     },
-    "counter": "Stack or hold an early off-angle on A in eco rounds"
+    "counter": "Stack or hold an early off-angle on mid in eco rounds"
    },
    {
     "team": "MOCK Alpha",
@@ -2416,12 +2418,12 @@
     "n": 7,
     "low_sample": true,
     "tactic_tag": "Default, A lean",
-    "tag_rate": 0.465,
+    "tag_rate": 0.411,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.8,
-     "avg_pre_plant_utility": 3.2,
-     "avg_plant_time_sec": 52.1
+     "plant_rate": 0.863,
+     "avg_pre_plant_utility": 2.2,
+     "avg_plant_time_sec": 53.3
     },
     "counter": "Keep a rotator ready for a late A hit"
    },
@@ -2430,32 +2432,32 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "half",
-    "n": 4,
+    "n": 5,
     "low_sample": true,
-    "tactic_tag": "Fast hit A",
-    "tag_rate": 0.289,
+    "tactic_tag": "Default, C lean",
+    "tag_rate": 0.514,
     "evidence": {
-     "site": "A",
-     "plant_rate": 0.58,
-     "avg_pre_plant_utility": 3.2,
-     "avg_plant_time_sec": 36.6
+     "site": "C",
+     "plant_rate": 0.749,
+     "avg_pre_plant_utility": 4.6,
+     "avg_plant_time_sec": 62.4
     },
-    "counter": "Stack or hold an early off-angle on A in half rounds"
+    "counter": "Keep a rotator ready for a late C hit"
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
     "side": "attack",
     "buy_type": "full",
-    "n": 26,
+    "n": 25,
     "low_sample": false,
-    "tactic_tag": "Utility-heavy B execute",
-    "tag_rate": 0.401,
+    "tactic_tag": "Utility-heavy C execute",
+    "tag_rate": 0.56,
     "evidence": {
-     "site": "B",
-     "plant_rate": 0.808,
-     "avg_pre_plant_utility": 7.1,
-     "avg_plant_time_sec": 54.9
+     "site": "C",
+     "plant_rate": 0.838,
+     "avg_pre_plant_utility": 6.3,
+     "avg_plant_time_sec": 65.2
     },
     "counter": "Delay with retake utility instead of contesting the execute"
    },
@@ -2466,30 +2468,30 @@
     "buy_type": "eco",
     "n": 8,
     "low_sample": true,
-    "tactic_tag": "Stack C",
-    "tag_rate": 0.513,
+    "tactic_tag": "Stack B",
+    "tag_rate": 0.634,
     "evidence": {
-     "site": "C",
-     "plant_rate": 0.389,
+     "site": "B",
+     "plant_rate": 0.45,
      "avg_pre_plant_utility": 1.1,
-     "avg_plant_time_sec": 35.9
+     "avg_plant_time_sec": 26.2
     },
-    "counter": "Fake C, then hit the other site"
+    "counter": "Fake B, then hit the other site"
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
     "side": "defense",
     "buy_type": "force",
-    "n": 9,
+    "n": 6,
     "low_sample": true,
     "tactic_tag": "Standard spread",
-    "tag_rate": 0.395,
+    "tag_rate": 0.5,
     "evidence": {
-     "site": "C",
-     "plant_rate": 0.891,
-     "avg_pre_plant_utility": 2.1,
-     "avg_plant_time_sec": 38.6
+     "site": "A",
+     "plant_rate": 0.669,
+     "avg_pre_plant_utility": 2.3,
+     "avg_plant_time_sec": 45.2
     },
     "counter": "Win early picks; no stacked site to punish"
    },
@@ -2501,12 +2503,12 @@
     "n": 4,
     "low_sample": true,
     "tactic_tag": "Standard spread",
-    "tag_rate": 0.362,
+    "tag_rate": 0.265,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.815,
-     "avg_pre_plant_utility": 3.8,
-     "avg_plant_time_sec": 41
+     "plant_rate": 0.708,
+     "avg_pre_plant_utility": 3.7,
+     "avg_plant_time_sec": 41.7
     },
     "counter": "Win early picks; no stacked site to punish"
    },
@@ -2515,83 +2517,83 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "full",
-    "n": 33,
+    "n": 29,
     "low_sample": false,
     "tactic_tag": "Standard spread",
-    "tag_rate": 0.527,
+    "tag_rate": 0.531,
+    "evidence": {
+     "site": "mid",
+     "plant_rate": 0.624,
+     "avg_pre_plant_utility": 8.5,
+     "avg_plant_time_sec": 54.1
+    },
+    "counter": "Win early picks; no stacked site to punish"
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "eco",
+    "n": 9,
+    "low_sample": true,
+    "tactic_tag": "Fast hit A",
+    "tag_rate": 0.606,
+    "evidence": {
+     "site": "A",
+     "plant_rate": 0.388,
+     "avg_pre_plant_utility": 1.2,
+     "avg_plant_time_sec": 32.6
+    },
+    "counter": "Stack or hold an early off-angle on A in eco rounds"
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "force",
+    "n": 5,
+    "low_sample": true,
+    "tactic_tag": "Default, B lean",
+    "tag_rate": 0.419,
+    "evidence": {
+     "site": "B",
+     "plant_rate": 0.558,
+     "avg_pre_plant_utility": 2.4,
+     "avg_plant_time_sec": 54.8
+    },
+    "counter": "Keep a rotator ready for a late B hit"
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "half",
+    "n": 5,
+    "low_sample": true,
+    "tactic_tag": "Default, B lean",
+    "tag_rate": 0.462,
     "evidence": {
      "site": "B",
      "plant_rate": 0.819,
-     "avg_pre_plant_utility": 6.8,
-     "avg_plant_time_sec": 62.9
+     "avg_pre_plant_utility": 4.8,
+     "avg_plant_time_sec": 45.3
     },
-    "counter": "Win early picks; no stacked site to punish"
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
-    "n": 8,
-    "low_sample": true,
-    "tactic_tag": "Fast hit mid",
-    "tag_rate": 0.588,
-    "evidence": {
-     "site": "mid",
-     "plant_rate": 0.339,
-     "avg_pre_plant_utility": 1.4,
-     "avg_plant_time_sec": 39.5
-    },
-    "counter": "Stack or hold an early off-angle on mid in eco rounds"
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "n": 5,
-    "low_sample": true,
-    "tactic_tag": "Fast hit B",
-    "tag_rate": 0.492,
-    "evidence": {
-     "site": "B",
-     "plant_rate": 0.628,
-     "avg_pre_plant_utility": 2.9,
-     "avg_plant_time_sec": 38.3
-    },
-    "counter": "Stack or hold an early off-angle on B in force rounds"
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "half",
-    "n": 4,
-    "low_sample": true,
-    "tactic_tag": "Fast hit A",
-    "tag_rate": 0.34,
-    "evidence": {
-     "site": "A",
-     "plant_rate": 0.748,
-     "avg_pre_plant_utility": 4,
-     "avg_plant_time_sec": 39.9
-    },
-    "counter": "Stack or hold an early off-angle on A in half rounds"
+    "counter": "Keep a rotator ready for a late B hit"
    },
    {
     "team": "MOCK Bravo",
     "map": "lotus",
     "side": "attack",
     "buy_type": "full",
-    "n": 22,
+    "n": 30,
     "low_sample": false,
     "tactic_tag": "Utility-heavy mid execute",
-    "tag_rate": 0.331,
+    "tag_rate": 0.365,
     "evidence": {
      "site": "mid",
-     "plant_rate": 0.842,
-     "avg_pre_plant_utility": 8,
-     "avg_plant_time_sec": 57.6
+     "plant_rate": 0.739,
+     "avg_pre_plant_utility": 7.8,
+     "avg_plant_time_sec": 66.5
     },
     "counter": "Delay with retake utility instead of contesting the execute"
    },
@@ -2600,34 +2602,34 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "eco",
-    "n": 5,
+    "n": 6,
     "low_sample": true,
-    "tactic_tag": "Stack C",
-    "tag_rate": 0.596,
+    "tactic_tag": "Stack A",
+    "tag_rate": 0.584,
     "evidence": {
-     "site": "C",
-     "plant_rate": 0.569,
-     "avg_pre_plant_utility": 1.5,
-     "avg_plant_time_sec": 27.6
+     "site": "A",
+     "plant_rate": 0.59,
+     "avg_pre_plant_utility": 0.5,
+     "avg_plant_time_sec": 31.3
     },
-    "counter": "Fake C, then hit the other site"
+    "counter": "Fake A, then hit the other site"
    },
    {
     "team": "MOCK Bravo",
     "map": "lotus",
     "side": "defense",
     "buy_type": "force",
-    "n": 5,
+    "n": 7,
     "low_sample": true,
-    "tactic_tag": "Stack C",
-    "tag_rate": 0.52,
+    "tactic_tag": "Standard spread",
+    "tag_rate": 0.348,
     "evidence": {
-     "site": "C",
-     "plant_rate": 0.868,
-     "avg_pre_plant_utility": 2.5,
-     "avg_plant_time_sec": 39.1
+     "site": "A",
+     "plant_rate": 0.758,
+     "avg_pre_plant_utility": 3.1,
+     "avg_plant_time_sec": 59.1
     },
-    "counter": "Fake C, then hit the other site"
+    "counter": "Win early picks; no stacked site to punish"
    },
    {
     "team": "MOCK Bravo",
@@ -2637,12 +2639,12 @@
     "n": 3,
     "low_sample": true,
     "tactic_tag": "Standard spread",
-    "tag_rate": 0.464,
+    "tag_rate": 0.479,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.605,
-     "avg_pre_plant_utility": 3.8,
-     "avg_plant_time_sec": 46.5
+     "plant_rate": 0.769,
+     "avg_pre_plant_utility": 2.7,
+     "avg_plant_time_sec": 37
     },
     "counter": "Win early picks; no stacked site to punish"
    },
@@ -2651,15 +2653,15 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "full",
-    "n": 25,
+    "n": 22,
     "low_sample": false,
     "tactic_tag": "Standard spread",
-    "tag_rate": 0.451,
+    "tag_rate": 0.365,
     "evidence": {
      "site": "B",
-     "plant_rate": 0.57,
-     "avg_pre_plant_utility": 7.8,
-     "avg_plant_time_sec": 65.8
+     "plant_rate": 0.72,
+     "avg_pre_plant_utility": 8.3,
+     "avg_plant_time_sec": 53.2
     },
     "counter": "Win early picks; no stacked site to punish"
    },
@@ -2668,83 +2670,66 @@
     "map": "ascent",
     "side": "attack",
     "buy_type": "eco",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
-    "tactic_tag": "Fast hit B",
-    "tag_rate": 0.682,
+    "tactic_tag": "Fast hit mid",
+    "tag_rate": 0.611,
     "evidence": {
-     "site": "B",
-     "plant_rate": 0.536,
-     "avg_pre_plant_utility": 1.6,
-     "avg_plant_time_sec": 36.4
+     "site": "mid",
+     "plant_rate": 0.304,
+     "avg_pre_plant_utility": 1.2,
+     "avg_plant_time_sec": 35.3
     },
-    "counter": "Stack or hold an early off-angle on B in eco rounds"
+    "counter": "Stack or hold an early off-angle on mid in eco rounds"
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
     "buy_type": "force",
-    "n": 8,
+    "n": 7,
     "low_sample": true,
-    "tactic_tag": "Fast hit B",
-    "tag_rate": 0.599,
+    "tactic_tag": "Default, A lean",
+    "tag_rate": 0.519,
     "evidence": {
-     "site": "B",
-     "plant_rate": 0.655,
-     "avg_pre_plant_utility": 3.1,
-     "avg_plant_time_sec": 35.5
+     "site": "A",
+     "plant_rate": 0.783,
+     "avg_pre_plant_utility": 3.9,
+     "avg_plant_time_sec": 65.6
     },
-    "counter": "Stack or hold an early off-angle on B in force rounds"
+    "counter": "Keep a rotator ready for a late A hit"
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
     "buy_type": "half",
-    "n": 4,
+    "n": 6,
     "low_sample": true,
-    "tactic_tag": "Default, B lean",
-    "tag_rate": 0.672,
+    "tactic_tag": "Default, A lean",
+    "tag_rate": 0.52,
     "evidence": {
-     "site": "B",
-     "plant_rate": 0.795,
-     "avg_pre_plant_utility": 3.3,
-     "avg_plant_time_sec": 52.7
+     "site": "A",
+     "plant_rate": 0.884,
+     "avg_pre_plant_utility": 3.8,
+     "avg_plant_time_sec": 49.1
     },
-    "counter": "Keep a rotator ready for a late B hit"
+    "counter": "Keep a rotator ready for a late A hit"
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "attack",
     "buy_type": "full",
-    "n": 24,
+    "n": 28,
     "low_sample": false,
-    "tactic_tag": "Fast hit B",
-    "tag_rate": 0.598,
+    "tactic_tag": "Utility-heavy A execute",
+    "tag_rate": 0.617,
     "evidence": {
-     "site": "B",
-     "plant_rate": 0.746,
-     "avg_pre_plant_utility": 6.7,
-     "avg_plant_time_sec": 36.4
-    },
-    "counter": "Stack or hold an early off-angle on B in full rounds"
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "full",
-    "n": 24,
-    "low_sample": false,
-    "tactic_tag": "Utility-heavy B execute",
-    "tag_rate": 0.568,
-    "evidence": {
-     "site": "B",
-     "plant_rate": 0.746,
-     "avg_pre_plant_utility": 6.7,
-     "avg_plant_time_sec": 36.4
+     "site": "A",
+     "plant_rate": 0.592,
+     "avg_pre_plant_utility": 7.6,
+     "avg_plant_time_sec": 65.6
     },
     "counter": "Delay with retake utility instead of contesting the execute"
    },
@@ -2753,32 +2738,32 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "eco",
-    "n": 6,
+    "n": 8,
     "low_sample": true,
-    "tactic_tag": "Stack A",
-    "tag_rate": 0.753,
+    "tactic_tag": "Stack B",
+    "tag_rate": 0.799,
     "evidence": {
-     "site": "A",
-     "plant_rate": 0.318,
-     "avg_pre_plant_utility": 0.7,
-     "avg_plant_time_sec": 25
+     "site": "B",
+     "plant_rate": 0.526,
+     "avg_pre_plant_utility": 0.6,
+     "avg_plant_time_sec": 23.7
     },
-    "counter": "Fake A, then hit the other site"
+    "counter": "Fake B, then hit the other site"
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
     "buy_type": "force",
-    "n": 5,
+    "n": 8,
     "low_sample": true,
     "tactic_tag": "Stack A",
-    "tag_rate": 0.488,
+    "tag_rate": 0.631,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.647,
-     "avg_pre_plant_utility": 2.5,
-     "avg_plant_time_sec": 67.9
+     "plant_rate": 0.84,
+     "avg_pre_plant_utility": 3.3,
+     "avg_plant_time_sec": 36.6
     },
     "counter": "Fake A, then hit the other site"
    },
@@ -2787,34 +2772,34 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "half",
-    "n": 4,
+    "n": 3,
     "low_sample": true,
-    "tactic_tag": "Stack A",
-    "tag_rate": 0.613,
+    "tactic_tag": "Standard spread",
+    "tag_rate": 0.51,
     "evidence": {
      "site": "A",
-     "plant_rate": 0.733,
-     "avg_pre_plant_utility": 3.7,
-     "avg_plant_time_sec": 59.7
+     "plant_rate": 0.837,
+     "avg_pre_plant_utility": 4.8,
+     "avg_plant_time_sec": 65.8
     },
-    "counter": "Fake A, then hit the other site"
+    "counter": "Win early picks; no stacked site to punish"
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
     "buy_type": "full",
-    "n": 22,
+    "n": 28,
     "low_sample": false,
-    "tactic_tag": "Stack A",
-    "tag_rate": 0.584,
+    "tactic_tag": "Stack B",
+    "tag_rate": 0.473,
     "evidence": {
-     "site": "A",
-     "plant_rate": 0.712,
-     "avg_pre_plant_utility": 6.6,
-     "avg_plant_time_sec": 55.5
+     "site": "B",
+     "plant_rate": 0.867,
+     "avg_pre_plant_utility": 6.5,
+     "avg_plant_time_sec": 64.9
     },
-    "counter": "Fake A, then hit the other site"
+    "counter": "Fake B, then hit the other site"
    },
    {
     "team": "MOCK Charlie",
@@ -2827,9 +2812,9 @@
     "tag_rate": 0.95,
     "evidence": {
      "site": "mid",
-     "plant_rate": 0.511,
-     "avg_pre_plant_utility": 1.6,
-     "avg_plant_time_sec": 37.8
+     "plant_rate": 0.435,
+     "avg_pre_plant_utility": 1.1,
+     "avg_plant_time_sec": 25.4
     },
     "counter": "Fake mid, then hit the other site"
    },
@@ -2844,9 +2829,9 @@
     "tag_rate": 0.95,
     "evidence": {
      "site": "mid",
-     "plant_rate": 0.687,
-     "avg_pre_plant_utility": 3,
-     "avg_plant_time_sec": 44.5
+     "plant_rate": 0.707,
+     "avg_pre_plant_utility": 2.5,
+     "avg_plant_time_sec": 56.3
     },
     "counter": "Fake mid, then hit the other site"
    },
@@ -2857,15 +2842,15 @@
     "buy_type": "half",
     "n": 1,
     "low_sample": true,
-    "tactic_tag": "Stack mid",
+    "tactic_tag": "Stack B",
     "tag_rate": 0.95,
     "evidence": {
-     "site": "mid",
-     "plant_rate": 0.782,
-     "avg_pre_plant_utility": 4.6,
-     "avg_plant_time_sec": 67.3
+     "site": "B",
+     "plant_rate": 0.891,
+     "avg_pre_plant_utility": 3,
+     "avg_plant_time_sec": 39.2
     },
-    "counter": "Fake mid, then hit the other site"
+    "counter": "Fake B, then hit the other site"
    },
    {
     "team": "MOCK Charlie",
@@ -2874,15 +2859,15 @@
     "buy_type": "full",
     "n": 4,
     "low_sample": true,
-    "tactic_tag": "Stack mid",
-    "tag_rate": 0.611,
+    "tactic_tag": "Stack A",
+    "tag_rate": 0.642,
     "evidence": {
-     "site": "mid",
-     "plant_rate": 0.617,
-     "avg_pre_plant_utility": 7.4,
-     "avg_plant_time_sec": 64.1
+     "site": "A",
+     "plant_rate": 0.561,
+     "avg_pre_plant_utility": 8.3,
+     "avg_plant_time_sec": 43.2
     },
-    "counter": "Fake mid, then hit the other site"
+    "counter": "Fake A, then hit the other site"
    }
   ]
  },
@@ -2893,8 +2878,10 @@
    "source": "MOCK fixture (scripts/make-scouting-mock.ts): synthetic numbers, not match data",
    "exclusions": [
     "pistol rounds are excluded from buy-type rows",
-    "overtime rounds are excluded"
-   ]
+    "overtime rounds are excluded",
+    "VCT Americas 2025 (1-second sampling) is excluded from timing and position metrics only"
+   ],
+   "weapon_attribution": "verified"
   },
   "rows": [
    {
@@ -2907,6 +2894,16 @@
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -2920,6 +2917,16 @@
     "operator_round_rate": 0.1,
     "operator_kills_per_round": 0.66,
     "operator_survival_rate": 0.678,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.658
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {
      "A": 0.39,
      "B": 0.37,
@@ -2942,18 +2949,28 @@
     "n": 6,
     "low_sample": true,
     "operator_round_rate": 0.167,
-    "operator_kills_per_round": 1.26,
-    "operator_survival_rate": 0.36,
+    "operator_kills_per_round": 0.72,
+    "operator_survival_rate": 0.317,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.358
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.242,
-     "B": 0.493,
-     "mid": 0.265
+     "A": 0.516,
+     "B": 0.278,
+     "mid": 0.206
     },
     "kill_positions": [
      {
-      "x": 0.708,
-      "y": 0.697,
-      "site": "B",
+      "x": 0.259,
+      "y": 0.129,
+      "site": "A",
       "count": 1
      }
     ]
@@ -2965,56 +2982,84 @@
     "buy_type": "full",
     "n": 26,
     "low_sample": false,
-    "operator_round_rate": 0.692,
-    "operator_kills_per_round": 0.82,
-    "operator_survival_rate": 0.493,
+    "operator_round_rate": 0.577,
+    "operator_kills_per_round": 0.92,
+    "operator_survival_rate": 0.565,
+    "next_round": {
+     "kept": {
+      "n": 8,
+      "win_rate": 0.566
+     },
+     "lost": {
+      "n": 7,
+      "win_rate": 0.404
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.436,
-     "B": 0.423,
-     "mid": 0.141
+     "A": 0.132,
+     "B": 0.552,
+     "mid": 0.316
     },
     "kill_positions": [
      {
-      "x": 0.505,
-      "y": 0.07,
+      "x": 0.498,
+      "y": 0.072,
       "site": "A",
       "count": 2
      },
      {
-      "x": 0.231,
-      "y": 0.127,
-      "site": "A",
-      "count": 3
+      "x": 0.404,
+      "y": 0.732,
+      "site": "B",
+      "count": 1
      },
      {
-      "x": 0.224,
-      "y": 0.297,
-      "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.28,
-      "y": 0.872,
+      "x": 0.722,
+      "y": 0.684,
       "site": "B",
       "count": 2
      },
      {
-      "x": 0.281,
-      "y": 0.734,
+      "x": 0.296,
+      "y": 0.739,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.42,
+      "y": 0.712,
       "site": "B",
       "count": 2
      },
      {
-      "x": 0.27,
-      "y": 0.725,
+      "x": 0.732,
+      "y": 0.676,
       "site": "B",
-      "count": 2
+      "count": 1
      },
      {
-      "x": 0.683,
-      "y": 0.364,
+      "x": 0.283,
+      "y": 0.742,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.318,
+      "y": 0.428,
       "site": "mid",
       "count": 2
+     },
+     {
+      "x": 0.44,
+      "y": 0.329,
+      "site": "mid",
+      "count": 1
+     },
+     {
+      "x": 0.456,
+      "y": 0.317,
+      "site": "mid",
+      "count": 1
      }
     ]
    },
@@ -3023,11 +3068,21 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "eco",
-    "n": 11,
-    "low_sample": false,
+    "n": 9,
+    "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3039,42 +3094,55 @@
     "n": 8,
     "low_sample": true,
     "operator_round_rate": 0.125,
-    "operator_kills_per_round": 1.13,
-    "operator_survival_rate": 0.618,
-    "first_engagement_site_rates": {
-     "A": 0.296,
-     "B": 0.431,
-     "mid": 0.274
-    },
-    "kill_positions": [
-     {
-      "x": 0.285,
-      "y": 0.888,
-      "site": "B",
-      "count": 1
+    "operator_kills_per_round": 0.48,
+    "operator_survival_rate": 0.331,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.444
      }
-    ]
+    },
+    "first_engagement_site_rates": {
+     "A": 0.399,
+     "B": 0.268,
+     "mid": 0.333
+    },
+    "kill_positions": []
    },
    {
     "team": "MOCK Alpha",
     "map": "ascent",
     "side": "defense",
     "buy_type": "half",
-    "n": 6,
+    "n": 4,
     "low_sample": true,
-    "operator_round_rate": 0.167,
-    "operator_kills_per_round": 0.95,
-    "operator_survival_rate": 0.343,
+    "operator_round_rate": 0.25,
+    "operator_kills_per_round": 0.85,
+    "operator_survival_rate": 0.439,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.28
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.206,
-     "B": 0.591,
-     "mid": 0.203
+     "A": 0.399,
+     "B": 0.227,
+     "mid": 0.375
     },
     "kill_positions": [
      {
-      "x": 0.254,
-      "y": 0.873,
-      "site": "B",
+      "x": 0.256,
+      "y": 0.277,
+      "site": "A",
       "count": 1
      }
     ]
@@ -3084,40 +3152,50 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "full",
-    "n": 33,
+    "n": 24,
     "low_sample": false,
-    "operator_round_rate": 0.485,
-    "operator_kills_per_round": 0.45,
-    "operator_survival_rate": 0.534,
+    "operator_round_rate": 0.458,
+    "operator_kills_per_round": 0.82,
+    "operator_survival_rate": 0.671,
+    "next_round": {
+     "kept": {
+      "n": 7,
+      "win_rate": 0.507
+     },
+     "lost": {
+      "n": 4,
+      "win_rate": 0.223
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.623,
-     "B": 0.138,
-     "mid": 0.239
+     "A": 0.411,
+     "B": 0.219,
+     "mid": 0.37
     },
     "kill_positions": [
      {
-      "x": 0.281,
-      "y": 0.29,
+      "x": 0.486,
+      "y": 0.054,
       "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.404,
-      "y": 0.296,
-      "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.715,
-      "y": 0.682,
-      "site": "B",
       "count": 1
      },
      {
-      "x": 0.545,
-      "y": 0.393,
-      "site": "mid",
+      "x": 0.261,
+      "y": 0.279,
+      "site": "A",
+      "count": 3
+     },
+     {
+      "x": 0.405,
+      "y": 0.72,
+      "site": "B",
       "count": 2
+     },
+     {
+      "x": 0.501,
+      "y": 0.607,
+      "site": "mid",
+      "count": 3
      }
     ]
    },
@@ -3126,11 +3204,21 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "eco",
-    "n": 8,
+    "n": 7,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3141,32 +3229,64 @@
     "buy_type": "force",
     "n": 7,
     "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
+    "operator_round_rate": 0.143,
+    "operator_kills_per_round": 0.82,
+    "operator_survival_rate": 0.693,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.683
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.137,
+     "B": 0.139,
+     "C": 0.368,
+     "mid": 0.356
+    },
+    "kill_positions": [
+     {
+      "x": 0.158,
+      "y": 0.329,
+      "site": "C",
+      "count": 1
+     }
+    ]
    },
    {
     "team": "MOCK Alpha",
     "map": "lotus",
     "side": "attack",
     "buy_type": "half",
-    "n": 4,
+    "n": 5,
     "low_sample": true,
-    "operator_round_rate": 0.25,
-    "operator_kills_per_round": 1.25,
-    "operator_survival_rate": 0.48,
+    "operator_round_rate": 0.2,
+    "operator_kills_per_round": 1.12,
+    "operator_survival_rate": 0.61,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.581
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.265,
-     "B": 0.257,
-     "C": 0.245,
-     "mid": 0.234
+     "A": 0.323,
+     "B": 0.14,
+     "C": 0.259,
+     "mid": 0.278
     },
     "kill_positions": [
      {
-      "x": 0.827,
-      "y": 0.257,
+      "x": 0.872,
+      "y": 0.36,
       "site": "A",
       "count": 1
      }
@@ -3177,65 +3297,57 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "full",
-    "n": 26,
+    "n": 25,
     "low_sample": false,
-    "operator_round_rate": 0.615,
-    "operator_kills_per_round": 1.11,
-    "operator_survival_rate": 0.605,
+    "operator_round_rate": 0.68,
+    "operator_kills_per_round": 0.79,
+    "operator_survival_rate": 0.631,
+    "next_round": {
+     "kept": {
+      "n": 11,
+      "win_rate": 0.646
+     },
+     "lost": {
+      "n": 6,
+      "win_rate": 0.223
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.128,
-     "B": 0.312,
-     "C": 0.347,
-     "mid": 0.212
+     "A": 0.32,
+     "B": 0.235,
+     "C": 0.162,
+     "mid": 0.283
     },
     "kill_positions": [
      {
-      "x": 0.694,
-      "y": 0.588,
+      "x": 0.673,
+      "y": 0.733,
       "site": "A",
-      "count": 1
+      "count": 2
      },
      {
-      "x": 0.735,
-      "y": 0.328,
+      "x": 0.687,
+      "y": 0.581,
       "site": "A",
-      "count": 1
+      "count": 2
      },
      {
-      "x": 0.566,
-      "y": 0.378,
+      "x": 0.454,
+      "y": 0.584,
       "site": "B",
       "count": 2
      },
      {
-      "x": 0.496,
-      "y": 0.475,
-      "site": "B",
-      "count": 3
-     },
-     {
-      "x": 0.442,
-      "y": 0.551,
+      "x": 0.501,
+      "y": 0.667,
       "site": "B",
       "count": 1
      },
      {
-      "x": 0.348,
-      "y": 0.568,
-      "site": "C",
-      "count": 3
-     },
-     {
-      "x": 0.323,
-      "y": 0.286,
+      "x": 0.327,
+      "y": 0.418,
       "site": "C",
       "count": 2
-     },
-     {
-      "x": 0.155,
-      "y": 0.358,
-      "site": "C",
-      "count": 1
      }
     ]
    },
@@ -3249,6 +3361,16 @@
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3257,146 +3379,206 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "force",
+    "n": 6,
+    "low_sample": true,
+    "operator_round_rate": 0.167,
+    "operator_kills_per_round": 0.74,
+    "operator_survival_rate": 0.385,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.448
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.244,
+     "B": 0.169,
+     "C": 0.407,
+     "mid": 0.18
+    },
+    "kill_positions": [
+     {
+      "x": 0.307,
+      "y": 0.453,
+      "site": "C",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "half",
+    "n": 4,
+    "low_sample": true,
+    "operator_round_rate": 0,
+    "operator_kills_per_round": 0,
+    "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
+    "first_engagement_site_rates": {},
+    "kill_positions": []
+   },
+   {
+    "team": "MOCK Alpha",
+    "map": "lotus",
+    "side": "defense",
+    "buy_type": "full",
+    "n": 29,
+    "low_sample": false,
+    "operator_round_rate": 0.552,
+    "operator_kills_per_round": 0.44,
+    "operator_survival_rate": 0.388,
+    "next_round": {
+     "kept": {
+      "n": 6,
+      "win_rate": 0.651
+     },
+     "lost": {
+      "n": 10,
+      "win_rate": 0.229
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.283,
+     "B": 0.326,
+     "C": 0.316,
+     "mid": 0.075
+    },
+    "kill_positions": [
+     {
+      "x": 0.653,
+      "y": 0.738,
+      "site": "A",
+      "count": 1
+     },
+     {
+      "x": 0.871,
+      "y": 0.472,
+      "site": "A",
+      "count": 1
+     },
+     {
+      "x": 0.501,
+      "y": 0.472,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.558,
+      "y": 0.357,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.15,
+      "y": 0.425,
+      "site": "C",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "lotus",
+    "side": "attack",
+    "buy_type": "eco",
     "n": 9,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
    {
-    "team": "MOCK Alpha",
+    "team": "MOCK Bravo",
     "map": "lotus",
-    "side": "defense",
-    "buy_type": "half",
-    "n": 4,
+    "side": "attack",
+    "buy_type": "force",
+    "n": 5,
     "low_sample": true,
-    "operator_round_rate": 0.25,
-    "operator_kills_per_round": 0.74,
-    "operator_survival_rate": 0.747,
+    "operator_round_rate": 0.2,
+    "operator_kills_per_round": 0.88,
+    "operator_survival_rate": 0.715,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.674
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.175,
-     "B": 0.421,
-     "C": 0.187,
-     "mid": 0.216
+     "A": 0.29,
+     "B": 0.343,
+     "C": 0.158,
+     "mid": 0.21
     },
     "kill_positions": [
      {
-      "x": 0.47,
-      "y": 0.554,
+      "x": 0.493,
+      "y": 0.466,
       "site": "B",
       "count": 1
      }
     ]
    },
    {
-    "team": "MOCK Alpha",
+    "team": "MOCK Bravo",
     "map": "lotus",
-    "side": "defense",
-    "buy_type": "full",
-    "n": 33,
-    "low_sample": false,
-    "operator_round_rate": 0.636,
-    "operator_kills_per_round": 0.65,
-    "operator_survival_rate": 0.37,
+    "side": "attack",
+    "buy_type": "half",
+    "n": 5,
+    "low_sample": true,
+    "operator_round_rate": 0.2,
+    "operator_kills_per_round": 1.17,
+    "operator_survival_rate": 0.557,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.53
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.403,
-     "B": 0.261,
-     "C": 0.152,
-     "mid": 0.184
+     "A": 0.269,
+     "B": 0.302,
+     "C": 0.319,
+     "mid": 0.11
     },
     "kill_positions": [
-     {
-      "x": 0.875,
-      "y": 0.248,
-      "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.654,
-      "y": 0.744,
-      "site": "A",
-      "count": 3
-     },
-     {
-      "x": 0.76,
-      "y": 0.527,
-      "site": "A",
-      "count": 1
-     },
-     {
-      "x": 0.546,
-      "y": 0.375,
-      "site": "B",
-      "count": 2
-     },
-     {
-      "x": 0.545,
-      "y": 0.378,
-      "site": "B",
-      "count": 2
-     },
      {
       "x": 0.325,
-      "y": 0.428,
-      "site": "C",
-      "count": 1
-     },
-     {
-      "x": 0.353,
-      "y": 0.386,
-      "site": "C",
-      "count": 1
-     }
-    ]
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "eco",
-    "n": 8,
-    "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "force",
-    "n": 5,
-    "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "lotus",
-    "side": "attack",
-    "buy_type": "half",
-    "n": 4,
-    "low_sample": true,
-    "operator_round_rate": 0.25,
-    "operator_kills_per_round": 1.01,
-    "operator_survival_rate": 0.501,
-    "first_engagement_site_rates": {
-     "A": 0.139,
-     "B": 0.263,
-     "C": 0.331,
-     "mid": 0.267
-    },
-    "kill_positions": [
-     {
-      "x": 0.361,
-      "y": 0.647,
+      "y": 0.82,
       "site": "C",
       "count": 1
      }
@@ -3407,33 +3589,61 @@
     "map": "lotus",
     "side": "attack",
     "buy_type": "full",
-    "n": 22,
+    "n": 30,
     "low_sample": false,
-    "operator_round_rate": 0.636,
-    "operator_kills_per_round": 0.47,
-    "operator_survival_rate": 0.543,
+    "operator_round_rate": 0.633,
+    "operator_kills_per_round": 0.5,
+    "operator_survival_rate": 0.709,
+    "next_round": {
+     "kept": {
+      "n": 13,
+      "win_rate": 0.658
+     },
+     "lost": {
+      "n": 6,
+      "win_rate": 0.445
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.257,
-     "B": 0.252,
-     "C": 0.113,
-     "mid": 0.378
+     "A": 0.302,
+     "B": 0.354,
+     "C": 0.119,
+     "mid": 0.224
     },
     "kill_positions": [
      {
-      "x": 0.817,
-      "y": 0.254,
+      "x": 0.85,
+      "y": 0.344,
       "site": "A",
       "count": 2
      },
      {
-      "x": 0.557,
-      "y": 0.369,
+      "x": 0.875,
+      "y": 0.218,
+      "site": "A",
+      "count": 1
+     },
+     {
+      "x": 0.463,
+      "y": 0.574,
       "site": "B",
       "count": 2
      },
      {
-      "x": 0.295,
-      "y": 0.431,
+      "x": 0.515,
+      "y": 0.455,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.519,
+      "y": 0.45,
+      "site": "B",
+      "count": 1
+     },
+     {
+      "x": 0.341,
+      "y": 0.357,
       "site": "C",
       "count": 1
      }
@@ -3444,11 +3654,21 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "eco",
-    "n": 5,
+    "n": 6,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3457,13 +3677,35 @@
     "map": "lotus",
     "side": "defense",
     "buy_type": "force",
-    "n": 5,
+    "n": 7,
     "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
+    "operator_round_rate": 0.143,
+    "operator_kills_per_round": 1.29,
+    "operator_survival_rate": 0.616,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.651
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.136,
+     "B": 0.382,
+     "C": 0.276,
+     "mid": 0.206
+    },
+    "kill_positions": [
+     {
+      "x": 0.486,
+      "y": 0.439,
+      "site": "B",
+      "count": 1
+     }
+    ]
    },
    {
     "team": "MOCK Bravo",
@@ -3472,56 +3714,82 @@
     "buy_type": "half",
     "n": 3,
     "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
+    "operator_round_rate": 0.333,
+    "operator_kills_per_round": 1.07,
+    "operator_survival_rate": 0.47,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.203
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.339,
+     "B": 0.392,
+     "C": 0.134,
+     "mid": 0.134
+    },
+    "kill_positions": [
+     {
+      "x": 0.456,
+      "y": 0.578,
+      "site": "B",
+      "count": 1
+     }
+    ]
    },
    {
     "team": "MOCK Bravo",
     "map": "lotus",
     "side": "defense",
     "buy_type": "full",
-    "n": 25,
+    "n": 22,
     "low_sample": false,
-    "operator_round_rate": 0.48,
-    "operator_kills_per_round": 0.84,
-    "operator_survival_rate": 0.608,
+    "operator_round_rate": 0.591,
+    "operator_kills_per_round": 0.7,
+    "operator_survival_rate": 0.614,
+    "next_round": {
+     "kept": {
+      "n": 8,
+      "win_rate": 0.735
+     },
+     "lost": {
+      "n": 5,
+      "win_rate": 0.326
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.196,
-     "B": 0.237,
-     "C": 0.433,
-     "mid": 0.134
+     "A": 0.258,
+     "B": 0.208,
+     "C": 0.307,
+     "mid": 0.227
     },
     "kill_positions": [
      {
-      "x": 0.659,
-      "y": 0.725,
+      "x": 0.743,
+      "y": 0.304,
       "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.544,
-      "y": 0.373,
-      "site": "B",
       "count": 1
      },
      {
-      "x": 0.508,
-      "y": 0.464,
+      "x": 0.766,
+      "y": 0.522,
+      "site": "A",
+      "count": 1
+     },
+     {
+      "x": 0.435,
+      "y": 0.57,
       "site": "B",
       "count": 2
      },
      {
-      "x": 0.349,
-      "y": 0.817,
-      "site": "C",
-      "count": 1
-     },
-     {
-      "x": 0.338,
-      "y": 0.629,
+      "x": 0.314,
+      "y": 0.575,
       "site": "C",
       "count": 3
      }
@@ -3532,11 +3800,21 @@
     "map": "ascent",
     "side": "attack",
     "buy_type": "eco",
-    "n": 9,
+    "n": 7,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3545,103 +3823,147 @@
     "map": "ascent",
     "side": "attack",
     "buy_type": "force",
+    "n": 7,
+    "low_sample": true,
+    "operator_round_rate": 0.143,
+    "operator_kills_per_round": 0.58,
+    "operator_survival_rate": 0.353,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.209
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.196,
+     "B": 0.312,
+     "mid": 0.493
+    },
+    "kill_positions": [
+     {
+      "x": 0.497,
+      "y": 0.609,
+      "site": "mid",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "attack",
+    "buy_type": "half",
+    "n": 6,
+    "low_sample": true,
+    "operator_round_rate": 0.167,
+    "operator_kills_per_round": 0.52,
+    "operator_survival_rate": 0.327,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.399
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.433,
+     "B": 0.157,
+     "mid": 0.411
+    },
+    "kill_positions": [
+     {
+      "x": 0.252,
+      "y": 0.275,
+      "site": "A",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "attack",
+    "buy_type": "full",
+    "n": 28,
+    "low_sample": false,
+    "operator_round_rate": 0.464,
+    "operator_kills_per_round": 0.58,
+    "operator_survival_rate": 0.373,
+    "next_round": {
+     "kept": {
+      "n": 5,
+      "win_rate": 0.544
+     },
+     "lost": {
+      "n": 8,
+      "win_rate": 0.316
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.386,
+     "B": 0.417,
+     "mid": 0.198
+    },
+    "kill_positions": [
+     {
+      "x": 0.414,
+      "y": 0.313,
+      "site": "A",
+      "count": 2
+     },
+     {
+      "x": 0.224,
+      "y": 0.293,
+      "site": "A",
+      "count": 1
+     },
+     {
+      "x": 0.285,
+      "y": 0.727,
+      "site": "B",
+      "count": 3
+     },
+     {
+      "x": 0.502,
+      "y": 0.626,
+      "site": "mid",
+      "count": 1
+     },
+     {
+      "x": 0.682,
+      "y": 0.383,
+      "site": "mid",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "team": "MOCK Bravo",
+    "map": "ascent",
+    "side": "defense",
+    "buy_type": "eco",
     "n": 8,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "half",
-    "n": 4,
-    "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "attack",
-    "buy_type": "full",
-    "n": 24,
-    "low_sample": false,
-    "operator_round_rate": 0.542,
-    "operator_kills_per_round": 0.95,
-    "operator_survival_rate": 0.33,
-    "first_engagement_site_rates": {
-     "A": 0.406,
-     "B": 0.29,
-     "mid": 0.304
-    },
-    "kill_positions": [
-     {
-      "x": 0.345,
-      "y": 0.152,
-      "site": "A",
-      "count": 1
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
      },
-     {
-      "x": 0.26,
-      "y": 0.283,
-      "site": "A",
-      "count": 1
-     },
-     {
-      "x": 0.3,
-      "y": 0.327,
-      "site": "A",
-      "count": 2
-     },
-     {
-      "x": 0.346,
-      "y": 0.162,
-      "site": "A",
-      "count": 1
-     },
-     {
-      "x": 0.726,
-      "y": 0.663,
-      "site": "B",
-      "count": 2
-     },
-     {
-      "x": 0.393,
-      "y": 0.699,
-      "site": "B",
-      "count": 1
-     },
-     {
-      "x": 0.306,
-      "y": 0.49,
-      "site": "mid",
-      "count": 3
-     },
-     {
-      "x": 0.382,
-      "y": 0.476,
-      "site": "mid",
-      "count": 1
+     "lost": {
+      "n": 0,
+      "win_rate": 0
      }
-    ]
-   },
-   {
-    "team": "MOCK Bravo",
-    "map": "ascent",
-    "side": "defense",
-    "buy_type": "eco",
-    "n": 6,
-    "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3650,24 +3972,55 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "force",
-    "n": 5,
+    "n": 8,
     "low_sample": true,
-    "operator_round_rate": 0,
-    "operator_kills_per_round": 0,
-    "operator_survival_rate": 0,
-    "first_engagement_site_rates": {},
-    "kill_positions": []
+    "operator_round_rate": 0.125,
+    "operator_kills_per_round": 0.91,
+    "operator_survival_rate": 0.518,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.61
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
+    "first_engagement_site_rates": {
+     "A": 0.296,
+     "B": 0.361,
+     "mid": 0.343
+    },
+    "kill_positions": [
+     {
+      "x": 0.702,
+      "y": 0.669,
+      "site": "B",
+      "count": 1
+     }
+    ]
    },
    {
     "team": "MOCK Bravo",
     "map": "ascent",
     "side": "defense",
     "buy_type": "half",
-    "n": 4,
+    "n": 3,
     "low_sample": true,
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3676,52 +4029,62 @@
     "map": "ascent",
     "side": "defense",
     "buy_type": "full",
-    "n": 22,
+    "n": 28,
     "low_sample": false,
-    "operator_round_rate": 0.455,
-    "operator_kills_per_round": 0.86,
-    "operator_survival_rate": 0.68,
+    "operator_round_rate": 0.607,
+    "operator_kills_per_round": 0.58,
+    "operator_survival_rate": 0.406,
+    "next_round": {
+     "kept": {
+      "n": 7,
+      "win_rate": 0.725
+     },
+     "lost": {
+      "n": 10,
+      "win_rate": 0.343
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.297,
-     "B": 0.338,
-     "mid": 0.365
+     "A": 0.136,
+     "B": 0.227,
+     "mid": 0.636
     },
     "kill_positions": [
      {
-      "x": 0.48,
-      "y": 0.185,
+      "x": 0.241,
+      "y": 0.127,
       "site": "A",
-      "count": 3
+      "count": 2
      },
      {
-      "x": 0.252,
-      "y": 0.897,
+      "x": 0.302,
+      "y": 0.749,
       "site": "B",
-      "count": 1
+      "count": 2
      },
      {
-      "x": 0.698,
-      "y": 0.696,
-      "site": "B",
-      "count": 1
-     },
-     {
-      "x": 0.729,
-      "y": 0.692,
-      "site": "B",
-      "count": 1
-     },
-     {
-      "x": 0.319,
-      "y": 0.435,
-      "site": "mid",
-      "count": 1
-     },
-     {
-      "x": 0.405,
-      "y": 0.51,
+      "x": 0.541,
+      "y": 0.401,
       "site": "mid",
       "count": 2
+     },
+     {
+      "x": 0.435,
+      "y": 0.339,
+      "site": "mid",
+      "count": 2
+     },
+     {
+      "x": 0.52,
+      "y": 0.603,
+      "site": "mid",
+      "count": 1
+     },
+     {
+      "x": 0.683,
+      "y": 0.39,
+      "site": "mid",
+      "count": 1
      }
     ]
    },
@@ -3735,6 +4098,16 @@
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3748,6 +4121,16 @@
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3761,6 +4144,16 @@
     "operator_round_rate": 0,
     "operator_kills_per_round": 0,
     "operator_survival_rate": 0,
+    "next_round": {
+     "kept": {
+      "n": 0,
+      "win_rate": 0
+     },
+     "lost": {
+      "n": 0,
+      "win_rate": 0
+     }
+    },
     "first_engagement_site_rates": {},
     "kill_positions": []
    },
@@ -3772,29 +4165,33 @@
     "n": 4,
     "low_sample": true,
     "operator_round_rate": 0.5,
-    "operator_kills_per_round": 1.26,
-    "operator_survival_rate": 0.702,
+    "operator_kills_per_round": 1.03,
+    "operator_survival_rate": 0.591,
+    "next_round": {
+     "kept": {
+      "n": 1,
+      "win_rate": 0.533
+     },
+     "lost": {
+      "n": 1,
+      "win_rate": 0.317
+     }
+    },
     "first_engagement_site_rates": {
-     "A": 0.284,
-     "B": 0.377,
-     "mid": 0.339
+     "A": 0.244,
+     "B": 0.365,
+     "mid": 0.391
     },
     "kill_positions": [
      {
-      "x": 0.619,
-      "y": 0.249,
-      "site": "A",
-      "count": 1
-     },
-     {
-      "x": 0.386,
-      "y": 0.715,
+      "x": 0.423,
+      "y": 0.694,
       "site": "B",
       "count": 1
      },
      {
-      "x": 0.52,
-      "y": 0.603,
+      "x": 0.403,
+      "y": 0.504,
       "site": "mid",
       "count": 1
      }

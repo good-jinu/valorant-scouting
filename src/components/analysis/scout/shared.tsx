@@ -63,11 +63,18 @@ export function MockBanner({ meta }: { meta: ScoutBundleMeta }) {
 }
 
 export function SourceFooter({ meta }: { meta: ScoutBundleMeta }) {
+  return <p className="hint">Source: {meta.source} · generated {meta.generated_at.slice(0, 10)}</p>
+}
+
+// The exporter's exclusions, shown up front because they change what timing and position
+// numbers cover.
+export function Limitations({ meta }: { meta: ScoutBundleMeta }) {
+  if (meta.exclusions.length === 0) return null
   return (
-    <p className="hint">
-      Source: {meta.source} · generated {meta.generated_at.slice(0, 10)}
-      {meta.exclusions.length > 0 && <> · Excludes: {meta.exclusions.join('; ')}</>}
-    </p>
+    <div className="limitations">
+      <b>Data limitations</b>
+      <ul>{meta.exclusions.map((e) => <li key={e}>{e}</li>)}</ul>
+    </div>
   )
 }
 

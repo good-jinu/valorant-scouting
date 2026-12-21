@@ -13,7 +13,7 @@ import {
   useScoutSelection, wmean, type Keyed,
 } from './scout/model'
 import {
-  Legend, LowTag, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
+  Legend, Limitations, LowTag, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
 } from './scout/shared'
 
 // VAL-17 / VAL-13 / VAL-14 panels over the optional scouting bundle views. Each panel shows one
@@ -69,6 +69,7 @@ function EconomyBody({ data }: { data: EconScouting }) {
       <MockBanner meta={data.meta} />
       <ScoutFilters state={sel} />
       <SelectionSummary selection={s} rounds={total} />
+      <Limitations meta={data.meta} />
       {total === 0 ? (
         <Card title="Economy scouting" wide><p className="hint" style={{ marginTop: 0 }}>No buy-typed rounds for {s.team} on {mapName(s.map)} ({sideLabel(s.side)}). Pick the other side or another map.</p></Card>
       ) : (
@@ -198,6 +199,10 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
   })))
   const kills = sum(points.map((p) => p.count))
   const opRounds = sum(rows.map((r) => r.n * r.operator_round_rate))
+  // Kill positions and kills per round need each kill attributed to the Operator (VAL-13).
+  const attributed = data.meta.weapon_attribution === 'verified'
+  const isMock = data.meta.source.toUpperCase().includes('MOCK')
+  const nextRows = rows.filter((r) => r.next_round && r.operator_round_rate > 0)
 
   return (
     <div className="analysis">
@@ -212,37 +217,77 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
         )}
       />
       <SelectionSummary selection={s} rounds={total} />
+      <Limitations meta={data.meta} />
       {total === 0 ? (
         <Card title="Operator profiler" wide><p className="hint" style={{ marginTop: 0 }}>No rounds for this selection. Pick the other side or another map.</p></Card>
       ) : (
         <div className="card-grid">
-          <Card
-            title={`Where the Operator gets kills on ${mapName(s.map)}`}
-            note={`${kills} Operator kill(s) in ${activeBuy === 'all' ? 'all buy types' : `${buyLabel(activeBuy)} rounds`}. Dot size = kills at that spot; color = buy type.`}
-          >
-            {points.length === 0
-              ? <p className="hint" style={{ marginTop: 0 }}>No Operator kills recorded for this selection.</p>
-              : <OperatorMap map={s.map} points={points} />}
-            <Legend items={rows.filter((r) => r.kill_positions.length > 0).map((r) => ({ label: buyLabel(r.buy_type), color: BUY_COLOR[r.buy_type] }))} />
-          </Card>
+          {attributed ? (
+            <Card
+              title={`Operator kill positions on ${mapName(s.map)}`}
+              note={`${kills} kill(s) the source attributes to the Operator, in ${activeBuy === 'all' ? 'all buy types' : `${buyLabel(activeBuy)} rounds`}. ` +
+                `Dot size = kills at that spot; color = buy type.${isMock ? ' MOCK: attribution is part of the synthetic fixture.' : ''}`}
+            >
+              {points.length === 0
+                ? <p className="hint" style={{ marginTop: 0 }}>No attributed Operator kills for this selection.</p>
+                : <OperatorMap map={s.map} points={points} />}
+              <Legend items={rows.filter((r) => r.kill_positions.length > 0).map((r) => ({ label: buyLabel(r.buy_type), color: BUY_COLOR[r.buy_type] }))} />
+            </Card>
+          ) : (
+            <Card title="Operator kill positions" note="Omitted for this data">
+              <p className="hint" style={{ marginTop: 0 }}>
+                The source does not verify which weapon got each kill, so kill positions and kills per round are not
+                attributed to the Operator and are not shown. Presence, retention and next-round outcomes are still listed.
+              </p>
+            </Card>
+          )}
 
           <Card title="When they buy the Operator" note={`About ${Math.round(opRounds)} of ${total} rounds had an Operator. Survival = Operator kept into the next round.`}>
             <div className="table-scroll">
               <table className="table compact op-table">
-                <thead><tr><th>Buy</th><th className="num">n</th><th>Operator rounds</th><th className="num" title="Operator kills per round in which the team had an Operator">Kills / Op round</th><th>Survival</th></tr></thead>
+                <thead><tr><th>Buy</th><th className="num">n</th><th>Operator rounds</th>{attributed && <th className="num" title="Operator kills per round in which the team had an Operator">Kills / Op round</th>}<th>Survival</th></tr></thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.buy_type} className={r.n < LOW_SAMPLE ? 'low' : undefined}>
                       <td><i className="swatch" style={{ background: BUY_COLOR[r.buy_type] }} />{buyLabel(r.buy_type)}</td>
                       <td className="num"><N n={r.n} /></td>
                       <td><Rate v={r.operator_round_rate} color={BUY_COLOR[r.buy_type]} /></td>
-                      <td className="num">{r.operator_round_rate > 0 ? fmt(r.operator_kills_per_round, 2) : '-'}</td>
+                      {attributed && <td className="num">{r.operator_round_rate > 0 ? fmt(r.operator_kills_per_round, 2) : '-'}</td>}
                       <td>{r.operator_round_rate > 0 ? <Rate v={r.operator_survival_rate} color="#3fa2f5" /> : <span className="muted">-</span>}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            {nextRows.length > 0 && (
+              <>
+                <h4 className="sub-head">Next round after an Operator round</h4>
+                <div className="table-scroll">
+                  <table className="table compact op-table">
+                    <thead><tr><th>Buy</th><th>After keeping it</th><th>After losing it</th></tr></thead>
+                    <tbody>
+                      {nextRows.map((r) => {
+                        const nr = r.next_round!
+                        const cell = (g: { n: number; win_rate: number }, color: string) => (
+                          <span className={g.n < LOW_SAMPLE ? 'next-cell low' : 'next-cell'} title={g.n < LOW_SAMPLE ? `Low sample: fewer than ${LOW_SAMPLE} rounds` : undefined}>
+                            {g.n > 0 ? <Rate v={g.win_rate} color={color} /> : <span className="muted">-</span>}
+                            <small>n = {g.n}</small>
+                          </span>
+                        )
+                        return (
+                          <tr key={r.buy_type}>
+                            <td><i className="swatch" style={{ background: BUY_COLOR[r.buy_type] }} />{buyLabel(r.buy_type)}</td>
+                            <td>{cell(nr.kept, '#3fc878')}</td>
+                            <td>{cell(nr.lost, '#ff4655')}</td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="hint">Next-round win rate after an Operator round, by whether the Operator survived. Faded cells have n &lt; {LOW_SAMPLE}. Describes what followed, not what caused it.</p>
+              </>
+            )}
             <h4 className="sub-head">First Operator engagement, by site</h4>
             <ul className="bucket-list">
               {rows.filter((r) => Object.keys(r.first_engagement_site_rates).length > 0).map((r) => (
@@ -266,11 +311,13 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
               { label: 'operator_survival_rate', get: (r) => r.operator_survival_rate, num: true },
               { label: 'first_engagement_site_rates', get: (r) => Object.entries(r.first_engagement_site_rates).map(([k, v]) => `${k}=${v}`).join(', ') || '-' },
               { label: 'kill_positions', get: (r) => `${r.kill_positions.length} spots / ${sum(r.kill_positions.map((k) => k.count))} kills`, num: true },
+              { label: 'next_round', get: (r) => (r.next_round ? `kept ${r.next_round.kept.n} @ ${r.next_round.kept.win_rate}, lost ${r.next_round.lost.n} @ ${r.next_round.lost.win_rate}` : '-') },
             ]} />
+            <p className="hint">weapon_attribution: {data.meta.weapon_attribution ?? 'not reported'}</p>
           </div>
         </div>
       )}
-      <p className="hint">{BUY_NOTE} Kill positions are 0-1 ratios of the valorant-api.com minimap image.</p>
+      <p className="hint">{BUY_NOTE}{attributed && ' Kill positions are 0-1 ratios of the valorant-api.com minimap image.'}</p>
       <SourceFooter meta={data.meta} />
     </div>
   )
@@ -315,6 +362,7 @@ function UtilityBody({ data }: { data: BuyTactics }) {
       <MockBanner meta={data.meta} />
       <ScoutFilters state={sel} />
       <SelectionSummary selection={s} rounds={total} />
+      <Limitations meta={data.meta} />
       {total === 0 ? (
         <Card title="Utility by buy type" wide><p className="hint" style={{ marginTop: 0 }}>No rounds for this selection. Pick the other side or another map.</p></Card>
       ) : (

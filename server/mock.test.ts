@@ -31,7 +31,10 @@ test('mock fixture is labeled MOCK and internally consistent', () => {
     assert.ok(rate(r.operator_round_rate))
     for (const k of r.kill_positions) assert.ok(rate(k.x) && rate(k.y) && k.count > 0)
     if (r.operator_round_rate === 0) assert.equal(r.kill_positions.length, 0)
+    assert.ok(r.next_round)
+    assert.equal(r.next_round.kept.n + r.next_round.lost.n, Math.round(r.n * r.operator_round_rate))
   }
+  assert.ok(econ.meta.exclusions.some((e) => e.includes('VCT Americas 2025')))
   // Buy-type round counts agree between the views for every team/map/side/buy group.
   const econN = new Map<string, number>()
   for (const r of econ.rows) {
