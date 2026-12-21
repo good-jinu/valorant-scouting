@@ -7,18 +7,18 @@ import { EconomyPanel } from './Economy'
 import { OverviewPanel } from './Overview'
 import { PositionsPanel } from './Positions'
 import { ScoutingPanel } from './Scouting'
-import { EconomyScoutingPanel, OperatorPanel, UtilityByBuyPanel } from './ScoutPanels'
+import { EconomyScoutingPanel, OperatorPanel } from './ScoutPanels'
 import { SkillsPanel } from './Skills'
 import { TeamsPanel } from './Teams'
 import { Chips } from './ui'
 import { Loading } from '../Status'
+import { isMockMeta } from './scout/model'
 
 // Sub-navigation for the analysis of Cloud9's VALORANT data (from cloud9-hackathon).
 const SECTIONS = {
   scouting: { label: 'Opponent scouting', View: ScoutingPanel },
   econScouting: { label: 'Economy scouting', View: EconomyScoutingPanel },
   operator: { label: 'Operator', View: OperatorPanel },
-  utility: { label: 'Utility by buy', View: UtilityByBuyPanel },
   overview: { label: 'Overview', View: OverviewPanel },
   teams: { label: 'Teams', View: TeamsPanel },
   economy: { label: 'Economy', View: EconomyPanel },
@@ -30,7 +30,7 @@ const SECTIONS = {
 type SectionId = keyof typeof SECTIONS
 
 // Panels over the optional scouting views carry their own source line (and MOCK label).
-const SCOUT_SECTIONS: SectionId[] = ['econScouting', 'operator', 'utility']
+const SCOUT_SECTIONS: SectionId[] = ['econScouting', 'operator']
 
 const fetchScoutingOptions = (signal: AbortSignal) =>
   fetchApiJson<{ teams: unknown[]; maps: unknown[] }>('/api/scouting/options', signal)
@@ -42,7 +42,7 @@ function useDefaultSection(): SectionId | null {
   const econ = useFetch('analysis:econ_scouting', fetchEconScouting)
   if ([options, meta, econ].some((s) => s.status === 'loading')) return null
   if (options.status === 'success' && options.data.teams.length > 0 && options.data.maps.length > 0) return 'scouting'
-  if (econ.status === 'success' && econ.data && econ.data.rows.length > 0 && !econ.data.meta.source.toUpperCase().includes('MOCK'))
+  if (econ.status === 'success' && econ.data && econ.data.rows.length > 0 && !isMockMeta(econ.data.meta))
     return 'econScouting'
   if (meta.status === 'success') return 'overview'
   return 'econScouting'

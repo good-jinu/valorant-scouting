@@ -22,9 +22,9 @@ Scouting locations show where a player stood when casting an ability, not necess
 
 The app starts without local analysis data, but its analysis views need data to show results. Existing Cloud9 analysis requires a separately prepared `data/analysis-bundle.json`. Opponent scouting requires licensed GRID starter data to be imported locally; see the [scouting data guide](pipeline/README.md) for setup and limitations. Do not commit or redistribute licensed data or the derived database; check the GRID license for permitted uses.
 
-### Economy, Operator and utility-by-buy panels
+### Economy, Operator and utility-by-buy views
 
-These three panels read optional bundle views (`econ_scouting`, `operator`, `buy_tactics`). When the loaded bundle does not include them, each panel shows an explicit empty state. To preview them without real data, run:
+The Economy scouting and Operator tabs, and the utility-by-buy section at the bottom of Opponent scouting, read optional bundle views (`econ_scouting`, `operator`, `buy_tactics`). The utility section follows the team, map and side picked above it when its data has them, and otherwise keeps its own selector. When the loaded bundle does not include them, each one shows an explicit empty state. To preview them without real data, run:
 
 ```bash
 npm run dev:mock

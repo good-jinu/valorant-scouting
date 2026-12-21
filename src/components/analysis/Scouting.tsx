@@ -3,6 +3,8 @@ import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
 import { useFetch } from '../../hooks/useFetch'
 import { ErrorMessage, Loading, NoData } from '../Status'
+import { UtilityByBuyPanel } from './ScoutPanels'
+import type { PreferredSelection } from './scout/model'
 import { mapName } from './labels'
 import { MapHeatmap } from './MapHeatmap'
 import { Card } from './ui'
@@ -40,11 +42,37 @@ function useLocalFetch<T>(url: string): State<T> {
   return state
 }
 
+// Opponent scouting: sentinel cast locations from event-level data, then utility and tactics by
+// buy type (VAL-14). The buy-type section follows the selection above when its data has the same
+// team and map; otherwise it keeps its own selector and says so.
 export function ScoutingPanel() {
+  const [preferred, setPreferred] = useState<PreferredSelection | undefined>(undefined)
+  return (
+    <div className="analysis">
+      <CastScouting onSelection={setPreferred} />
+      <section className="buy-section">
+        <header>
+          <h3>Utility and tactics by buy type</h3>
+          <p>Tactic tags per economic state, with the observed values behind each tag.</p>
+        </header>
+        <UtilityByBuyPanel key={preferred ? `${preferred.team}|${preferred.map}|${preferred.side ?? ''}` : 'none'} preferred={preferred} />
+      </section>
+    </div>
+  )
+}
+
+function CastScouting({ onSelection }: { onSelection: (s: PreferredSelection | undefined) => void }) {
   const options = useLocalFetch<Options>('/api/scouting/options')
   const [team, setTeam] = useState('')
   const [map, setMap] = useState('')
   const [side, setSide] = useState<Side>('all')
+  const resolved = resolveSelection(options.status === 'success' ? options.data : null, team, map)
+  const teamName = resolved && options.status === 'success' ? options.data.teams.find((t) => t.id === resolved.team)?.name : undefined
+  const buySide = side === 'attacker' ? 'attack' : side === 'defender' ? 'defense' : undefined
+  const resolvedMap = resolved?.map
+  useEffect(() => {
+    onSelection(teamName && resolvedMap ? { team: teamName, map: resolvedMap, side: buySide } : undefined)
+  }, [onSelection, teamName, resolvedMap, buySide])
 
   if (options.status === 'loading') return <Loading />
   if (options.status === 'error') return <ErrorMessage error={options.error} />
@@ -62,7 +90,7 @@ export function ScoutingPanel() {
   const query = new URLSearchParams({ team: currentTeam, map: currentMap, side }).toString()
 
   return (
-    <div className="analysis">
+    <>
       <Card title="Opponent scouting" note="Choose a team, map and side to explore recurring sentinel deployable cast locations.">
         <div className="toolbar">
           <label>Team <select className="select" value={currentTeam} onChange={(e) => { setTeam(e.target.value); setMap('') }}>
@@ -79,8 +107,19 @@ export function ScoutingPanel() {
         </div>
       </Card>
       <ScoutingReport key={query} query={query} />
-    </div>
+    </>
   )
+}
+
+// The same defaults the panel uses, without rendering, so the buy-type section can follow them.
+function resolveSelection(data: Options | null, team: string, map: string) {
+  if (!data) return null
+  const coverage = (data.coverage ?? []).filter((c) => c.rounds > 0)
+  const teams = coverage.length ? data.teams.filter((t) => coverage.some((c) => c.team === t.id)) : data.teams
+  if (!teams.length || !data.maps.length) return null
+  const currentTeam = teams.some((t) => t.id === team) ? team : (coverage[0]?.team ?? teams[0].id)
+  const teamMaps = coverage.length ? coverage.filter((c) => c.team === currentTeam).map((c) => c.map) : data.maps
+  return { team: currentTeam, map: teamMaps.includes(map) ? map : teamMaps[0] }
 }
 
 function ScoutingReport({ query }: { query: string }) {

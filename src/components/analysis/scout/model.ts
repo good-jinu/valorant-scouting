@@ -30,8 +30,14 @@ export const matches = (r: { team: string; map: string; side: ScoutSide }, s: Se
 
 // Team -> map -> side selection. `sample` carries one n per distinct round group, so the totals
 // are round counts. Defaults go to the team and map with the most rounds, never an empty one.
-export function useScoutSelection(sample: Keyed[]) {
-  const [pick, setPick] = useState<{ team?: string; map?: string; side?: ScoutSide }>({})
+// MOCK data says so with the word MOCK (capitals) in meta.source, e.g. "MOCK fixture (...)".
+export const isMockMeta = (meta: { source: string }) => /\bMOCK\b/.test(meta.source)
+
+// A selection another panel asks for. Used as the starting pick when this data has it.
+export interface PreferredSelection { team: string; map: string; side?: ScoutSide }
+
+export function useScoutSelection(sample: Keyed[], preferred?: PreferredSelection) {
+  const [pick, setPick] = useState<{ team?: string; map?: string; side?: ScoutSide }>(() => preferred ?? {})
 
   const totals = useMemo(() => {
     const t = new Map<string, number>()

@@ -26,7 +26,7 @@ export function NoData() {
       <header><h3>No data on this deployment</h3></header>
       <p className="hint" style={{ marginTop: 0 }}>
         The data behind this view is not loaded on this deployment, so there is nothing to show here.
-        {mock && ' The Economy scouting, Operator and Utility by buy tabs show how the scouting views work, using clearly labeled MOCK data.'}
+        {mock && ' The Economy scouting and Operator tabs, and the buy-type section of Opponent scouting, show how the scouting views work using clearly labeled MOCK data.'}
       </p>
     </section>
   )

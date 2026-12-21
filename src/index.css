@@ -304,3 +304,6 @@ tr.low td, li.low, .panel.low > ul { opacity: 0.6; }
 .next-cell { display: inline-flex; align-items: center; gap: 8px; }
 .next-cell small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .next-cell.low { opacity: 0.55; }
+.buy-section { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+.buy-section > header h3 { font-size: 18px; font-weight: 600; }
+.buy-section > header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }

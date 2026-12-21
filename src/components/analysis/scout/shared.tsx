@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { pct, type ScoutBundleMeta } from '../../../api/analysis'
 import { Card, Chips } from '../ui'
 import { mapName } from '../labels'
-import { LOW_SAMPLE, SIDES, sideLabel, sum, type ScoutSelectionState, type Selection } from './model'
+import { LOW_SAMPLE, SIDES, isMockMeta, sideLabel, sum, type ScoutSelectionState, type Selection } from './model'
 
 // Shared pieces for the economy, Operator and utility scouting panels: one team/map/side
 // selection, sample-size labels, the MOCK banner and the source rows behind every visual.
@@ -54,7 +54,7 @@ export const N = ({ n }: { n: number }) => (
 )
 
 export function MockBanner({ meta }: { meta: ScoutBundleMeta }) {
-  if (!meta.source.toUpperCase().includes('MOCK')) return null
+  if (!isMockMeta(meta)) return null
   return (
     <div className="mock-banner" role="note">
       <b>MOCK</b> Synthetic example numbers for the demo, not match data. Teams named MOCK are fictional.

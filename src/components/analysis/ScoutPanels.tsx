@@ -10,7 +10,7 @@ import { mapName } from './labels'
 import { OperatorMap, type MapPoint } from './scout/OperatorMap'
 import {
   BUY_COLOR, BUY_ORDER, LOW_SAMPLE, SITE_COLOR, SITE_ORDER, buyLabel, fmt, matches, sideLabel, siteLabel, sum,
-  useScoutSelection, wmean, type Keyed,
+  useScoutSelection, wmean, isMockMeta, type Keyed, type PreferredSelection,
 } from './scout/model'
 import {
   Legend, Limitations, LowTag, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
@@ -201,7 +201,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
   const opRounds = sum(rows.map((r) => r.n * r.operator_round_rate))
   // Kill positions and kills per round need each kill attributed to the Operator (VAL-13).
   const attributed = data.meta.weapon_attribution === 'verified'
-  const isMock = data.meta.source.toUpperCase().includes('MOCK')
+  const isMock = isMockMeta(data.meta)
   const nextRows = rows.filter((r) => r.next_round && r.operator_round_rate > 0)
 
   return (
@@ -325,17 +325,17 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
 
 // ---------------- Utility / tactics by buy ----------------
 
-export function UtilityByBuyPanel() {
+export function UtilityByBuyPanel({ preferred }: { preferred?: PreferredSelection }) {
   const state = useFetch('analysis:buy_tactics', fetchBuyTactics)
   if (state.status === 'loading') return <Loading />
   if (state.status === 'error') return <ErrorMessage error={state.error} />
   const data = state.data
   if (!data) return <ScoutEmpty title="Utility by buy type" />
   if (isEmpty(data.rows)) return <ScoutEmpty title="Utility by buy type" reason="The bundle includes this view but it has no rows." />
-  return <UtilityBody data={data} />
+  return <UtilityBody data={data} preferred={preferred} />
 }
 
-function UtilityBody({ data }: { data: BuyTactics }) {
+function UtilityBody({ data, preferred }: { data: BuyTactics; preferred?: PreferredSelection }) {
   // Several tags share one buy type's rounds, so count each team/map/side/buy group once.
   const sample = useMemo<Keyed[]>(() => {
     const groups = new Map<string, Keyed>()
@@ -346,9 +346,12 @@ function UtilityBody({ data }: { data: BuyTactics }) {
     }
     return [...groups.values()]
   }, [data.rows])
-  const sel = useScoutSelection(sample)
+  const sel = useScoutSelection(sample, isMockMeta(data.meta) ? undefined : preferred)
   const s = sel.selection
   if (!s) return <ScoutEmpty title="Utility by buy type" reason="No team has any rounds in this view." />
+  const isMock = isMockMeta(data.meta)
+  // MOCK data never pairs itself with a real team picked above.
+  const followsAbove = !isMock && preferred !== undefined && sample.some((g) => g.team === preferred.team && g.map === preferred.map && g.n > 0)
 
   const rows = data.rows.filter((r) => matches(r, s))
   const groups = BUY_ORDER.map((buy) => {
@@ -360,6 +363,13 @@ function UtilityBody({ data }: { data: BuyTactics }) {
   return (
     <div className="analysis">
       <MockBanner meta={data.meta} />
+      {preferred && !followsAbove && (
+        <p className="hint" style={{ marginTop: 0 }}>
+          {isMock
+            ? 'This section uses MOCK data, so it has its own team selector and does not follow the selection above.'
+            : `No buy-type data for ${preferred.team} on ${mapName(preferred.map)}; pick a team below.`}
+        </p>
+      )}
       <ScoutFilters state={sel} />
       <SelectionSummary selection={s} rounds={total} />
       <Limitations meta={data.meta} />
