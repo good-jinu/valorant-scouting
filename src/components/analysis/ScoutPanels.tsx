@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import {
   fetchBuyTactics, fetchEconScouting, fetchOperatorScouting, pct,
-  type BuyTactics, type BuyTacticsRow, type EconScouting, type OperatorScouting, type PistolRow, type ScoutBuyType,
+  type BuyTactics, type BuyTacticsRow, type EconScouting, type NextRound, type OperatorScouting, type PistolRow, type ScoutBuyType, type ScoutSite,
 } from '../../api/analysis'
 import { useFetch } from '../../hooks/useFetch'
 import { ErrorMessage, Loading } from '../Status'
@@ -23,8 +23,9 @@ import {
 
 const BUY_NOTE =
   'Buy labels: Full = post-buy loadout value 20,000+, Eco = under 5,000, Force = under 2,500 team credits left after buying, Half = the rest. ' +
-  `Pistol rounds are not buy-typed. Rows and groups with n < ${LOW_SAMPLE} are marked low sample.`
+  `Pistol rounds and the round after a won pistol are not buy-typed. Rows and groups with n < ${LOW_SAMPLE} are marked low sample.`
 
+const shortSite = (s: ScoutSite) => (s === 'none' ? '-' : s === 'mid' ? 'Mid' : s === 'spawn' ? 'Spawn' : s)
 const OTHER_COLOR = '#5a6773'
 const isEmpty = <T,>(rows: T[] | undefined) => !rows || rows.length === 0
 
@@ -99,7 +100,7 @@ function EconomyBody({ data }: { data: EconScouting }) {
                       <td className="site-cell">
                         <Stack parts={SITE_ORDER.map((site) => {
                           const n = sum(b.rs.filter((r) => r.site === site).map((r) => r.n))
-                          return { key: site, label: site === 'none' ? '-' : site === 'mid' ? 'Mid' : site, value: n, color: SITE_COLOR[site], detail: `${siteLabel(site)}, n = ${n}` }
+                          return { key: site, label: shortSite(site), value: n, color: SITE_COLOR[site], detail: `${siteLabel(site)}, n = ${n}` }
                         })} />
                       </td>
                       <td><Rate v={b.plant} color="#e0a526" /></td>
@@ -117,7 +118,7 @@ function EconomyBody({ data }: { data: EconScouting }) {
               { label: 'n', get: (r) => r.n, num: true }, { label: 'low_sample', get: (r) => String(r.low_sample) },
               { label: 'plant_rate', get: (r) => r.plant_rate, num: true }, { label: 'round_win_rate', get: (r) => r.round_win_rate, num: true },
               { label: 'avg_plant_time_sec', get: (r) => r.avg_plant_time_sec ?? 'null', num: true },
-              { label: 'avg_pre_plant_utility', get: (r) => r.avg_pre_plant_utility, num: true },
+              { label: 'avg_pre_plant_utility', get: (r) => r.avg_pre_plant_utility ?? 'null', num: true },
             ]} />
           </Card>
 
@@ -242,10 +243,10 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
             </Card>
           )}
 
-          <Card title="When they buy the Operator" note={`About ${Math.round(opRounds)} of ${total} rounds had an Operator. Survival = Operator kept into the next round.`}>
+          <Card title="When they buy the Operator" note={`About ${Math.round(opRounds)} of ${total} rounds had an Operator. Kept = the team still has an Operator when the next buy phase opens.`}>
             <div className="table-scroll">
               <table className="table compact op-table">
-                <thead><tr><th>Buy</th><th className="num">n</th><th>Operator rounds</th>{attributed && <th className="num" title="Operator kills per round in which the team had an Operator">Kills / Op round</th>}<th>Survival</th></tr></thead>
+                <thead><tr><th>Buy</th><th className="num">n</th><th>Operator rounds</th>{attributed && <th className="num" title="Operator kills per round in which the team had an Operator">Kills / Op round</th>}<th>Kept</th></tr></thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.buy_type} className={r.n < LOW_SAMPLE ? 'low' : undefined}>
@@ -253,7 +254,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
                       <td className="num"><N n={r.n} /></td>
                       <td><Rate v={r.operator_round_rate} color={BUY_COLOR[r.buy_type]} /></td>
                       {attributed && <td className="num">{r.operator_round_rate > 0 ? fmt(r.operator_kills_per_round, 2) : '-'}</td>}
-                      <td>{r.operator_round_rate > 0 ? <Rate v={r.operator_survival_rate} color="#3fa2f5" /> : <span className="muted">-</span>}</td>
+                      <td>{r.operator_round_rate > 0 && (!r.next_round || r.next_round.kept.n + r.next_round.lost.n > 0) ? <Rate v={r.operator_survival_rate} color="#3fa2f5" /> : <span className="muted">-</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -268,10 +269,11 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
                     <tbody>
                       {nextRows.map((r) => {
                         const nr = r.next_round!
-                        const cell = (g: { n: number; win_rate: number }, color: string) => (
+                        const cell = (g: NextRound, color: string) => (
                           <span className={g.n < LOW_SAMPLE ? 'next-cell low' : 'next-cell'} title={g.n < LOW_SAMPLE ? `Low sample: fewer than ${LOW_SAMPLE} rounds` : undefined}>
                             {g.n > 0 ? <Rate v={g.win_rate} color={color} /> : <span className="muted">-</span>}
                             <small>n = {g.n}</small>
+                            {g.n > 0 && g.buys && <small className="next-buys">Next buy: {BUY_ORDER.filter((x) => g.buys![x]).map((x) => `${x} ${pct(g.buys![x]!, 0)}`).join(', ')}</small>}
                           </span>
                         )
                         return (
@@ -285,7 +287,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
                     </tbody>
                   </table>
                 </div>
-                <p className="hint">Next-round win rate after an Operator round, by whether the Operator survived. Faded cells have n &lt; {LOW_SAMPLE}. Describes what followed, not what caused it.</p>
+                <p className="hint">Next-round win rate after an Operator round, and what they bought, by whether the team still had an Operator. Faded cells have n &lt; {LOW_SAMPLE}. Describes what followed, not what caused it.</p>
               </>
             )}
             <h4 className="sub-head">First Operator engagement, by site</h4>
@@ -294,7 +296,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
                 <li key={r.buy_type} className={r.n < LOW_SAMPLE ? 'low' : undefined}>
                   <span className="bucket-label">{buyLabel(r.buy_type)}</span>
                   <Stack parts={SITE_ORDER.map((site) => ({
-                    key: site, label: site === 'mid' ? 'Mid' : site === 'none' ? '-' : site,
+                    key: site, label: shortSite(site),
                     value: r.first_engagement_site_rates[site] ?? 0, color: SITE_COLOR[site],
                   }))} />
                   <N n={Math.round(r.n * r.operator_round_rate)} />
@@ -389,6 +391,7 @@ function UtilityBody({ data, preferred }: { data: BuyTactics; preferred?: Prefer
                   {g.tags.map((t) => <TagItem key={t.tactic_tag} t={t} />)}
                 </ul>
               )}
+              <FirstContact c={g.tags[0]?.first_contact} />
             </section>
           ))}
           <div className="panel wide evidence-only">
@@ -405,6 +408,17 @@ function UtilityBody({ data, preferred }: { data: BuyTactics; preferred?: Prefer
         Counters are suggestions derived from the tag, not observed outcomes. {BUY_NOTE}
       </p>
       <SourceFooter meta={data.meta} />
+    </div>
+  )
+}
+
+function FirstContact({ c }: { c: BuyTacticsRow['first_contact'] }) {
+  if (!c || c.n === 0) return null
+  return (
+    <div className={c.low_sample ? 'low' : undefined}>
+      <h4 className="sub-head">First kill of the round, by area</h4>
+      <Stack parts={SITE_ORDER.map((site) => ({ key: site, label: shortSite(site), value: c.rates[site] ?? 0, color: SITE_COLOR[site] }))} />
+      <p className="hint"><N n={c.n} /> rounds. Where the victim stood; either team may have got the kill.</p>
     </div>
   )
 }

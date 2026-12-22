@@ -31,7 +31,7 @@ export const UTILITY: Record<string, UtilityCategory> = {
 const CATEGORY_ORDER: UtilityCategory[] = ['placeable', 'recon', 'smoke', 'stall', 'flash']
 
 interface RoundRow {
-  series: string; game: string; round: number; map: string; side: 'attacker' | 'defender'
+  series: string; game: string; round: number; team: string; map: string; side: 'attacker' | 'defender'; buy: BuyType
   won: number; start_money: number | null; end_money: number | null; loadout: number | null
   date: string; event: string; low_rate: number; opponent: string
 }
@@ -42,10 +42,20 @@ const gameKey = (r: { series: string; game: string }) => `${r.series}:${r.game}`
 const percent = (t: Tally) => `${Math.round((100 * t.k) / t.n)}%`
 const title = (s: string) => s.replace(/(^|[\s/-])([a-z])/g, (_, a: string, b: string) => (a === '-' ? ' ' : a) + b.toUpperCase())
 
-/** Same rules as cloud9-hackathon/scripts/analysis_common.py `with_buy_type`. */
-export function buyType(r: { round: number; loadout: number | null; end_money: number | null }) {
+export type BuyType = 'Pistol' | 'Bonus' | 'Eco' | 'Force' | 'Half' | 'Full' | 'Overtime' | 'Unknown'
+
+/**
+ * Same thresholds as cloud9-hackathon/scripts/analysis_common.py `with_buy_type`, plus Bonus: the
+ * round after a won pistol. Its winners have little money but face an eco, so counting it as a
+ * force or half buy would make those look far stronger than they are.
+ */
+export function buyType(r: { round: number; loadout: number | null; end_money: number | null }, wonPistol?: boolean): BuyType {
   if (r.round === 1 || r.round === 13) return 'Pistol'
   if (r.round >= 25) return 'Overtime'
+  if (r.round === 2 || r.round === 14) {
+    if (wonPistol === undefined) return 'Unknown'
+    if (wonPistol) return 'Bonus'
+  }
   if (r.loadout === null) return 'Unknown'
   if (r.loadout < 5_000) return 'Eco'
   if (r.loadout >= 20_000) return 'Full'
@@ -61,20 +71,27 @@ function counts<T>(rows: T[], by: (r: T) => string | null) {
   return [...out].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
+/** Adds the buy type to team rounds. The rows must include the pistol rounds. */
+export function withBuyType<T extends { series: string; game: string; round: number; team: string; won: number; loadout: number | null; end_money: number | null }>(rows: T[]): (T & { buy: BuyType })[] {
+  const id = (r: T, round: number) => `${key({ ...r, round })}:${r.team}`
+  const won = new Map(rows.filter((r) => r.round === 1 || r.round === 13).map((r) => [id(r, r.round), Boolean(r.won)]))
+  return rows.map((r) => ({ ...r, buy: buyType(r, won.get(id(r, r.round - 1))) }))
+}
+
 export function hasBriefData(db: Database.Database) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'op_hits'").get())
 }
 
 export function matchBrief(db: Database.Database, team: string, map: string, side: BriefSide, includeLowRate = false, since = ''): Brief {
   const name = (db.prepare('SELECT name FROM teams WHERE id = ?').get(team) as { name: string } | undefined)?.name ?? team
-  const all = db.prepare(`
-    SELECT r.series, r.game, r.round, r.map, r.side, tr.won, tr.start_money, tr.end_money, tr.loadout,
+  const all: RoundRow[] = withBuyType(db.prepare(`
+    SELECT r.series, r.game, r.round, r.team, r.map, r.side, tr.won, tr.start_money, tr.end_money, tr.loadout,
       s.date, s.event, s.low_rate, COALESCE(t.name, o.team) AS opponent
     FROM rounds r JOIN team_rounds tr USING (series, game, round, team) JOIN series_info s USING (series)
     JOIN rounds o ON o.series = r.series AND o.game = r.game AND o.round = r.round AND o.team <> r.team
     LEFT JOIN teams t ON t.id = o.team
     WHERE r.team = ? AND s.date >= ? ORDER BY s.date DESC, r.series, r.game, r.round
-  `).all(team, since) as RoundRow[]
+  `).all(team, since) as Omit<RoundRow, 'buy'>[])
   const selected = all.filter((r) => r.map === map && (side === 'all' || r.side === side))
   // Positions and timing leave out the 1 Hz series unless asked; possession and economy keep them.
   const positioned = selected.filter((r) => includeLowRate || !r.low_rate)
@@ -102,8 +119,8 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
   const operator = operatorBrief(db, team, map, side, since, selected, inSelection, inPosition, loadouts, refs)
   const utility = utilityBrief(db, team, map, positioned, inPosition, loadouts, refs)
 
-  const economy = ['Pistol', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
-    const rows = selected.filter((r) => buyType(r) === buy)
+  const economy = ['Pistol', 'Bonus', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
+    const rows = selected.filter((r) => r.buy === buy)
     return { buy, rounds: rows.length, won: rows.filter((r) => r.won).length }
   }).filter((r) => r.rounds > 0)
 
@@ -145,7 +162,7 @@ function operatorBrief(
   const holds = loadouts.filter((l) => l.has_op)
   const here = holds.filter((l) => inSelection.has(key(l)))
   const opRounds = new Set(here.map(key))
-  const gun = selected.filter((r) => buyType(r) !== 'Pistol')
+  const gun = selected.filter((r) => r.buy !== 'Pistol')
   const baseline = db.prepare(`
     SELECT COUNT(*) AS n, COALESCE(SUM(EXISTS (SELECT 1 FROM loadouts l WHERE l.series = r.series AND l.game = r.game
       AND l.round = r.round AND l.team = r.team AND l.has_op = 1)), 0) AS k
@@ -204,8 +221,8 @@ function operatorBrief(
   const allMaps = new Map(counts(holds, (l) => `${l.player}|${l.agent}`))
   return {
     presence: { k: gun.filter((r) => opRounds.has(key(r))).length, n: gun.length }, baseline,
-    byBuy: ['Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
-      const rows = selected.filter((r) => buyType(r) === buy)
+    byBuy: ['Bonus', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
+      const rows = selected.filter((r) => r.buy === buy)
       return { buy, presence: { k: rows.filter((r) => opRounds.has(key(r))).length, n: rows.length } }
     }).filter((b) => b.presence.n > 0),
     holders: counts(here, (l) => `${l.player}|${l.agent}`).map(([id, rounds]) => {
@@ -359,10 +376,10 @@ function economyInsights(all: RoundRow[], refs: Refs): Insight[] {
   const byKey = new Map(all.map((r) => [key(r), r]))
   const second = all.filter((r) => r.round === 2 || r.round === 14)
     .filter((r) => byKey.get(key({ ...r, round: r.round - 1 }))?.won === 0)
-    .filter((r) => buyType(r) !== 'Unknown')
+    .filter((r) => r.buy !== 'Unknown')
   if (second.length < MIN_N) return []
-  const force = second.filter((r) => ['Force', 'Full'].includes(buyType(r)))
-  const eco = second.filter((r) => buyType(r) === 'Eco')
+  const force = second.filter((r) => ['Force', 'Full'].includes(r.buy))
+  const eco = second.filter((r) => r.buy === 'Eco')
   const [rows, verb] = force.length >= eco.length ? [force, 'force'] : [eco, 'save']
   const tally = { k: rows.length, n: second.length }
   return [{

@@ -123,7 +123,7 @@ for (const { team, maps, rounds } of TEAMS) {
         if (side === 'attack') {
           if (top.avg_plant_time_sec !== null && top.avg_plant_time_sec < 40)
             tags.push({ tag: `Fast hit ${top.site}`, counter: `Stack or hold an early off-angle on ${top.site} in ${buy} rounds` })
-          if (top.avg_pre_plant_utility >= 5)
+          if ((top.avg_pre_plant_utility ?? 0) >= 5)
             tags.push({ tag: `Utility-heavy ${top.site} execute`, counter: `Delay with retake utility instead of contesting the execute` })
           if (tags.length === 0) tags.push({ tag: `Default, ${top.site} lean`, counter: `Keep a rotator ready for a late ${top.site} hit` })
         } else {

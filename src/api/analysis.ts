@@ -105,13 +105,19 @@ export const radarUrl = (map: string) => `/api/radar/${encodeURIComponent(map)}.
 // - n: rounds in the group. EconScoutingRow is one buy type x site cell, so its n values add up per
 //   buy type; OperatorRow and BuyTacticsRow carry the whole buy type's n.
 // - site: on attack, the site of the team's round; on defense, the site the opponent hit
-//   (plant_rate on defense = opponent planted). 'none' = no site reached.
+//   (plant_rate on defense = opponent planted). 'none' = no plant, or a plant without a known site.
+// - Buy types leave out pistols, overtime and Bonus (the round after a won pistol).
+// - avg_weapon_spend and avg_shield_spend are per player: list prices of what they held.
+// - avg_pre_plant_utility is null when every round came from a 1 Hz feed.
+// - operator_survival_rate: the team still has an Operator when the next buy phase opens. Rounds
+//   12 and 24 have no next round. next_round splits the same rounds; buys are shares of its n.
+// - first_contact: area of the round's first kill, where the victim stood. Full-rate feeds only.
 // - operator_kills_per_round: Operator kills per round in which the team had an Operator.
 // - kill_positions x/y: 0-1 ratios of the valorant-api.com map displayIcon, x right and y down.
 
 export type ScoutBuyType = 'eco' | 'force' | 'half' | 'full'
 export type ScoutSide = 'attack' | 'defense'
-export type ScoutSite = 'A' | 'B' | 'C' | 'mid' | 'none'
+export type ScoutSite = 'A' | 'B' | 'C' | 'mid' | 'spawn' | 'none'
 
 export interface ScoutBundleMeta {
   schema_version: 1
@@ -128,7 +134,7 @@ interface Sampled { n: number; low_sample: boolean }
 export interface EconScoutingRow extends Sampled {
   team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType; site: ScoutSite
   plant_rate: number; round_win_rate: number
-  avg_plant_time_sec: number | null; avg_pre_plant_utility: number
+  avg_plant_time_sec: number | null; avg_pre_plant_utility: number | null
 }
 export interface CreditBucketRow extends Sampled {
   team: string; map: string; side: ScoutSide
@@ -148,19 +154,20 @@ export interface EconScouting {
 export interface BuyTacticsRow extends Sampled {
   team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType
   tactic_tag: string; tag_rate: number
-  evidence: { site: ScoutSite; plant_rate: number; avg_pre_plant_utility: number; avg_plant_time_sec: number | null }
+  evidence: { site: ScoutSite; plant_rate: number; avg_pre_plant_utility: number | null; avg_plant_time_sec: number | null }
+  first_contact?: Sampled & { rates: Partial<Record<ScoutSite, number>> }
   counter: string
 }
 export interface BuyTactics { meta: ScoutBundleMeta; rows: BuyTacticsRow[] }
+export interface NextRound { n: number; win_rate: number; buys?: Partial<Record<ScoutBuyType, number>> }
 export interface OperatorRow extends Sampled {
   team: string; map: string; side: ScoutSide; buy_type: ScoutBuyType
   operator_round_rate: number; operator_kills_per_round: number
   operator_survival_rate: number
   first_engagement_site_rates: Partial<Record<ScoutSite, number>>
   kill_positions: { x: number; y: number; site: ScoutSite; count: number }[]
-  // Next round after an Operator round, split by whether the Operator was kept or lost.
-  // Optional until VAL-6 settles it; the panel omits the column when it is absent.
-  next_round?: { kept: { n: number; win_rate: number }; lost: { n: number; win_rate: number } }
+  /** Absent in older bundles; the panel then omits the table. */
+  next_round?: { kept: NextRound; lost: NextRound }
 }
 export interface OperatorScouting { meta: ScoutBundleMeta; rows: OperatorRow[] }
 

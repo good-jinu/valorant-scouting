@@ -29,7 +29,8 @@ SIDEARM = {'classic': 0, 'shorty': 300, 'frenzy': 450, 'ghost': 500, 'bandit': 6
 SHIELD = {'lightshield': 400, 'regenshield': 650, 'heavyshield': 1000}
 WANTED = ('round-started-freezetime', 'round-ended-freezetime', 'game-started-round', 'team-won-round',
           'player-killed-player', 'player-selfkilled-player', 'player-teamkilled-player',
-          'player-damaged-player', 'player-used-ability', 'player-completed-plantBomb', 'grid-started-feed')
+          'player-damaged-player', 'player-used-ability', 'player-completed-plantBomb',
+          'team-completed-plantBomb', 'grid-started-feed')
 
 SCHEMA = '''
 DROP TABLE IF EXISTS team_rounds; DROP TABLE IF EXISTS loadouts; DROP TABLE IF EXISTS kills;
@@ -99,6 +100,12 @@ def item_ids(player):
     return [i['id'] for i in (player.get('inventory') or {}).get('items') or []]
 
 
+def shield_of(player, ids):
+    """The shield item. VCT Americas 2025 feeds never list one, so fall back to armor points there."""
+    armor = player.get('currentArmor') or 0
+    return next((i for i in ids if i in SHIELD), None) or ('heavyshield' if armor >= 40 else 'lightshield' if armor else None)
+
+
 def extract_details(envelopes, series, maps, roster, eligible, callouts):
     """maps: {(session, game): map}; roster: {(session, game, player): row}; eligible: {(game, round)}."""
     out = {k: [] for k in ('team_rounds', 'loadouts', 'kills', 'op_hits', 'plants')}
@@ -119,7 +126,7 @@ def extract_details(envelopes, series, maps, roster, eligible, callouts):
                 cur = None
                 if name and (short(gid), number) in eligible:
                     cur = {'key': (series, short(gid), number), 'game': gid, 'map': name, 'live': None, 'teams': {},
-                           'players': {}, 'kills': [], 'op_hits': [], 'plants': [], 'uses': [], 'dead': set()}
+                           'players': {}, 'kills': [], 'op_hits': [], 'plants': [], 'team_plant': None, 'uses': [], 'dead': set()}
                     freeze = {}
                 continue
             if cur is None:
@@ -138,14 +145,15 @@ def extract_details(envelopes, series, maps, roster, eligible, callouts):
                     cur['teams'][team['id']] = [freeze.get(team['id']), team.get('money'), team.get('loadoutValue')]
                     for p in team.get('players') or []:
                         who = roster.get((session, cur['game'], p['id']))
-                        if not who:
+                        # Rosters also list bench players and coaches, who have no agent.
+                        if not who or not who['character_name']:
                             continue
                         ids = item_ids(p)
                         cur['players'][p['id']] = {
                             'team': team['id'], 'name': who['player_name'], 'agent': who['character_name'],
                             'primary': next((i for i in ids if i in PRIMARY), None),
                             'sidearm': next((i for i in ids if i in SIDEARM), None),
-                            'shield': next((i for i in ids if i in SHIELD), None),
+                            'shield': shield_of(p, ids),
                             'has_op': 'operator' in ids, 'carried_op': bool(freeze.get(('op', p['id']))),
                         }
                 continue
@@ -161,6 +169,8 @@ def extract_details(envelopes, series, maps, roster, eligible, callouts):
                 cur['uses'].append((who['team'], t))
             elif typ == 'player-completed-plantBomb' and who:
                 cur['plants'].append((*cur['key'], who['team'], who['name'], t, plant_site(points, position_of(actor))))
+            elif typ == 'team-completed-plantBomb':
+                cur['team_plant'] = (*cur['key'], actor.get('id'), None, t, None)
             elif typ in ('player-selfkilled-player', 'player-teamkilled-player'):
                 cur['dead'].add(target.get('id'))
             elif typ == 'player-damaged-player' and who:
@@ -185,6 +195,9 @@ def extract_details(envelopes, series, maps, roster, eligible, callouts):
 
 
 def finish(cur, winner, out):
+    # Some plants are recorded for the team only: the round had a plant, but its site is unknown.
+    if cur['team_plant'] and not cur['plants']:
+        cur['plants'].append(cur['team_plant'])
     plant_t = min((p[5] for p in cur['plants']), default=None)
     for team, (start, end, loadout) in cur['teams'].items():
         uses = [t for who, t in cur['uses'] if who == team]

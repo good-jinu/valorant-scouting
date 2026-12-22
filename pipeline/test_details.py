@@ -1,6 +1,6 @@
 import unittest
 
-from details import extract_details, is_low_rate, plant_site, zone_name
+from details import extract_details, is_low_rate, plant_site, shield_of, zone_name
 
 POINTS = [('A', 'Site', 0, 0), ('A', 'Main', 100, 0), ('B', 'Site', 1000, 0)]
 
@@ -55,9 +55,27 @@ class DetailsTest(unittest.TestCase):
                               event('team-won-round', 30, {'id': 'a'}))
         self.assertIsNone(out['kills'][0][6])
 
+    def test_team_only_plant_is_kept_without_a_site(self):
+        plant = event('team-completed-plantBomb', 40, {'id': 'a'})
+        by_player = event('player-completed-plantBomb', 40, {'id': 'p', **at(90)})
+        end = event('team-won-round', 50, {'id': 'a'})
+        self.assertEqual(self.run_events(*self.opening(), plant, end)['plants'], [('s', 'g', 1, 'a', None, 30.0, None)])
+        self.assertEqual(self.run_events(*self.opening(), plant, by_player, end)['plants'], [('s', 'g', 1, 'a', 'P', 30.0, 'A')])
+
+    def test_roster_entries_without_an_agent_are_not_players(self):
+        roster = {(1, 'g-1', 'p'): {'player_name': 'P', 'character_name': 'jett'},
+                  (1, 'g-1', 'q'): {'player_name': 'Coach', 'character_name': ''}}
+        out = extract_details([*self.opening(), event('team-won-round', 50, {'id': 'a'})], 's', {(1, 'g-1'): 'split'},
+                              roster, {('g', 1)}, {'split': POINTS})
+        self.assertEqual([r[4] for r in out['loadouts']], ['P'])
+
     def test_unfinished_and_ineligible_rounds_are_dropped(self):
         self.assertFalse(any(self.run_events(*self.opening()).values()))
         self.assertFalse(any(self.run_events(*self.opening(), event('team-won-round', 30, {'id': 'a'}), eligible=()).values()))
+
+    def test_shield_falls_back_to_armor_points(self):
+        shields = [shield_of({'currentArmor': a}, ids) for a, ids in ((50, []), (25, []), (0, []), (25, ['regenshield']))]
+        self.assertEqual(shields, ['heavyshield', 'lightshield', None, 'regenshield'])
 
     def test_zones_and_low_rate(self):
         self.assertEqual(zone_name(POINTS, {'x': 80, 'y': 0}), 'A Main')

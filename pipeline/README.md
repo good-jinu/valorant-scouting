@@ -7,7 +7,7 @@ python3 pipeline/ingest.py
 python3 pipeline/details.py
 ```
 
-`details.py` reads only the rounds `ingest.py` accepted. It adds round economy, loadouts, plants, kills with the weapon the feed recorded, Operator hits, and the nearest map callout for every position. `t` is seconds after the buy phase ends. Kills without exactly one recorded weapon (mostly ability kills) stay unattributed. VCT Americas 2025 series are flagged `low_rate` because their feed is sampled at 1 Hz; the app leaves them out of positions and timing unless asked.
+`details.py` reads only the rounds `ingest.py` accepted. It adds round economy, loadouts, plants, kills with the weapon the feed recorded, Operator hits, and the nearest map callout for every position. `t` is seconds after the buy phase ends. A plant the feed records only for the team keeps its time but has no site. Shields come from the inventory, or from armor points in feeds that never list them. Kills without exactly one recorded weapon (mostly ability kills) stay unattributed. VCT Americas 2025 series are flagged `low_rate` because their feed is sampled at 1 Hz; the app leaves them out of positions and timing unless asked.
 
 #### Step 1: ingest.py
 

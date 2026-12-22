@@ -6,13 +6,13 @@ import { cap, type ScoutBuyType, type ScoutSide, type ScoutSite } from '../../..
 export const LOW_SAMPLE = 10
 export const BUY_ORDER: ScoutBuyType[] = ['eco', 'force', 'half', 'full']
 export const BUY_COLOR: Record<ScoutBuyType, string> = { eco: '#8b97a6', force: '#e0a526', half: '#3fc878', full: '#ff4655' }
-export const SITE_ORDER: ScoutSite[] = ['A', 'B', 'C', 'mid', 'none']
-export const SITE_COLOR: Record<ScoutSite, string> = { A: '#3fa2f5', B: '#e0a526', C: '#3fc878', mid: '#aa6ee6', none: '#4a5866' }
+export const SITE_ORDER: ScoutSite[] = ['A', 'B', 'C', 'mid', 'spawn', 'none']
+export const SITE_COLOR: Record<ScoutSite, string> = { A: '#3fa2f5', B: '#e0a526', C: '#3fc878', mid: '#aa6ee6', spawn: '#8b97a6', none: '#4a5866' }
 export const SIDES: ScoutSide[] = ['attack', 'defense']
 
 export const buyLabel = (b: ScoutBuyType) => cap(b)
 export const sideLabel = (s: ScoutSide) => (s === 'attack' ? 'Attack' : 'Defense')
-export const siteLabel = (s: ScoutSite) => (s === 'mid' ? 'Mid' : s === 'none' ? 'No site' : `${s} site`)
+export const siteLabel = (s: ScoutSite) => (s === 'mid' ? 'Mid' : s === 'spawn' ? 'Spawn' : s === 'none' ? 'No site' : `${s} site`)
 export const fmt = (v: number | null, digits = 1) => (v === null || !Number.isFinite(v) ? '-' : v.toFixed(digits))
 export const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 

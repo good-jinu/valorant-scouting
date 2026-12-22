@@ -110,10 +110,40 @@ test('contract views are computed with n and low-sample flags', () => {
   } finally { db.close() }
 })
 
+test('retention follows the next buy phase, pistol spend is per player, unknown sites stay plants', () => {
+  const db = fixture()
+  try {
+    // Attack side of the fixture is team b; make it 24 rounds so rounds 12 and 24 are both present.
+    db.exec("INSERT INTO teams VALUES ('d', 'Delta')")
+    for (let n = 1; n <= 25; n++) {
+      db.prepare("INSERT INTO rounds VALUES ('s1','h',?,'d','bind','attacker')").run(n)
+      db.prepare("INSERT INTO team_rounds VALUES ('s1','h',?,'d',?,20000,1000,22000,5,3)").run(n, Number(n === 1))
+      // The holder dies every round; a teammate brings the Operator into rounds 5, 13 and 25.
+      db.prepare("INSERT INTO loadouts VALUES ('s1','h',?,'d','P1','jett','operator','sheriff','lightshield',?,0,1)").run(n, Number([2, 4, 6, 12, 24].includes(n)))
+      db.prepare("INSERT INTO loadouts VALUES ('s1','h',?,'d','P2','sova',NULL,'classic',NULL,0,?,0)").run(n, Number([5, 13, 25].includes(n)))
+    }
+    db.exec("INSERT INTO plants VALUES ('s1','h',3,'d',NULL,30,NULL), ('s1','h',4,'d','P2',20,'B')")
+    const { operator, econ_scouting, buy_tactics } = scoutingViews(db)
+    const mine = <T extends { team: string }>(rows: T[]) => rows.filter((r) => r.team === 'Delta')
+    const [op] = mine(operator.rows)
+    // 25 rounds less two pistols, overtime and the Bonus round 2.
+    assert.equal(op.n, 21)
+    assert.deepEqual([op.next_round.kept.n, op.next_round.lost.n], [1, 1])
+    assert.equal(op.operator_survival_rate, 0.5)
+    assert.deepEqual(op.next_round.kept.buys, { full: 1 })
+    const [pistol] = mine(econ_scouting.pistol)
+    assert.deepEqual([pistol.avg_weapon_spend, pistol.avg_shield_spend, pistol.sheriff_rate], [400, 200, 0.5])
+    assert.equal(mine(econ_scouting.rows).find((r) => r.site === 'none')!.plant_rate, 1 / 20)
+    assert.equal(mine(buy_tactics.rows)[0].evidence.plant_rate, 2 / 21)
+  } finally { db.close() }
+})
+
 test('buy types follow the analysis project rules', () => {
-  const buy = (round: number, loadout: number, end_money: number) => buyType({ round, loadout, end_money })
+  const buy = (round: number, loadout: number, end_money: number, wonPistol?: boolean) => buyType({ round, loadout, end_money }, wonPistol)
   assert.deepEqual([buy(13, 9e4, 0), buy(25, 9e4, 0), buy(3, 4999, 0), buy(3, 20_000, 0), buy(3, 9000, 2499), buy(3, 9000, 2500)],
     ['Pistol', 'Overtime', 'Eco', 'Full', 'Force', 'Half'])
+  // The round after a pistol depends on who won it; without that round it cannot be labeled.
+  assert.deepEqual([buy(2, 9000, 0, true), buy(14, 9000, 0, false), buy(2, 9000, 0)], ['Bonus', 'Force', 'Unknown'])
 })
 
 test('options flag Cloud9 teams and the opponents they met', () => {

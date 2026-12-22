@@ -301,7 +301,8 @@ tr.low td, li.low, .panel.low > ul { opacity: 0.6; }
 }
 .limitations b { color: var(--text); font-weight: 600; }
 .limitations ul { margin: 4px 0 0; padding-left: 18px; }
-.next-cell { display: inline-flex; align-items: center; gap: 8px; }
+.next-cell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.next-cell .next-buys { flex-basis: 100%; white-space: normal; }
 .next-cell small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .next-cell.low { opacity: 0.55; }
 .buy-section { margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
@@ -356,4 +357,10 @@ tr.low td, li.low, .panel.low > ul { opacity: 0.6; }
   .header .tab { padding: 8px 10px; }
   .brief .table th { white-space: normal; }
   .brief .table th, .brief .table td { padding: 8px 6px; }
+}
+
+/* Phones: label and n share a line, the bar gets the full width below them. */
+@media (max-width: 640px) {
+  .bucket-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .bucket-list .stack { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
 }
