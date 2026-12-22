@@ -24,8 +24,25 @@ Two scripts build a local database:
 | Utility spot | Rounds with at least one cast from that callout | Rounds with that agent in the lineup |
 | After an Operator round | Whether the team still has an Operator when the next buy phase opens, what it buys and whether it wins | Operator rounds with a next round in the same half |
 | First contact by buy type | Area where the first victim of the round stood | Rounds of that buy type with a recorded first kill |
+| Plant site by buy type | Rounds with a plant on that site; on defense, the opponent's plant | Rounds of that buy type |
+| Plant time | Seconds to the first plant | Rounds of that buy type with a plant |
+| Pre-plant utility | The team's ability uses before the first plant, or in the whole round without a plant | Rounds of that buy type (average per round) |
+| Save or force by credits | Rounds the team buys Eco or Force | Eco, Force, Half and Full rounds that start with credits in that 5,000-credit bucket |
 | Pistol spending | List price of the sidearm and shield each player holds; abilities as charges used, not credits | Players in pistol rounds |
 | After a lost pistol | Rounds they save or force | Rounds after a lost pistol, all maps |
+
+**First contact.** The first kill of the round, by either team, placed where the victim stood. A fight with damage but no kill is not counted, so this differs from the first damage event that the original plan proposed. It is counted by area: A, B, C, Mid or Spawn.
+
+**Areas and callouts.** The Match brief names callouts, such as A Main, for Operator spots, Operator deaths and utility spots. The Economy scouting and Operator tabs group callouts into areas: A, B, C, Mid or Spawn.
+
+**Credits and loadout.** Starting credits are the team's credits when the buy phase opens. Credits left and the loadout value are read when it ends; the loadout value is the team total that the feed reports. Credit buckets run from 0–4,999 to 25,000 and over. The curve of the Eco and Force rates across these buckets is the team's force threshold.
+
+**Tactic tags.** Tags describe plant patterns only, per team, map, side and buy type:
+
+- *Plants A* (attack) or *Opponents plant A* (defense): the site with the most plants. The tag shows the share of all rounds of that buy type with a plant there.
+- *Fast A plant (under 35s)*, attack only: plants on that site within 35 seconds, given only when at least 3 rounds qualify. The share is out of rounds of that buy type, VCT Americas 2025 left out.
+
+Each tag shows its rate, its `n` and the plant rate, pre-plant utility and plant time behind it. The Economy scouting and Operator tabs list a team only when it has at least 20 rounds on that map and side.
 
 **Operator attribution.** The feed records the weapon for each kill and each damage event. Only events recorded as Operator are used. Nothing is inferred from who bought one.
 
@@ -64,6 +81,7 @@ Both programs read the same feed, so this checks the counting, not the feed itse
 - "Aggressive" uses straight-line distance to the two spawns, not walking distance.
 - Some plants are recorded without the planter, so their site is unknown. They count as plants but not toward a site.
 - Some feeds do not list shields. There, the shield is read from armor points, which cannot tell a light shield from a regen shield.
+- Pistol spending counts what each player holds when the buy phase ends. A sidearm a teammate bought counts toward the player who holds it.
 - An Operator picked up during a round is not counted as held. Its hits still are.
 - VCT Americas 2025 feeds are sampled once per second. They count for possession and economy, but not for positions or timing unless the coach turns them on.
 - The All dates setting mixes rosters and patches. The 2026 only filter narrows this but does not separate patches.
