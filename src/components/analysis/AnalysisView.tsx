@@ -55,7 +55,8 @@ export function AnalysisView() {
   const section = picked ?? fallback
   if (!section) return <Loading />
   const { View } = SECTIONS[section]
-  const ids = Object.keys(SECTIONS) as SectionId[]
+  // Without an analysis bundle its tabs would all be empty, so they are not offered.
+  const ids = (Object.keys(SECTIONS) as SectionId[]).filter((id) => meta.status === 'success' || id === 'scouting' || SCOUT_SECTIONS.includes(id))
 
   return (
     <div>
