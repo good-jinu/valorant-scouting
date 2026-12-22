@@ -11,6 +11,9 @@ const NO_DATA = { code: 'no_data', error: 'Scouting data not found. Run pipeline
 // Rounds per team and map, most covered first, so the UI only offers selections that have data.
 export function scoutingOptions(db: Database.Database) {
   return {
+    ...db.prepare(`
+      SELECT date(MAX(date)) AS latestMatchDate, date(MAX(date), '-90 days') AS last90Since FROM series_info
+    `).get() as { latestMatchDate: string | null; last90Since: string | null },
     teams: db.prepare(`
       SELECT r.team AS id, COALESCE(t.name, r.team) AS name, COUNT(*) AS rounds,
         COALESCE(t.name, r.team) LIKE 'Cloud9%' AS cloud9,

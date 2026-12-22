@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import Database from 'better-sqlite3'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import { buyType, matchBrief } from './brief.ts'
 import { scouting, scoutingOptions } from './scouting.ts'
 import { scoutingViews } from './views.ts'
 
 // Synthetic rounds only: team "a" against "b" on lotus. Odd facts are listed where they are made.
-function fixture() {
-  const db = new Database(':memory:')
+function fixture(filename = ':memory:') {
+  const db = new Database(filename)
   db.exec(`
     CREATE TABLE teams(id TEXT, name TEXT);
     CREATE TABLE rounds(series TEXT, game TEXT, round INTEGER, team TEXT, map TEXT, side TEXT);
@@ -153,6 +156,70 @@ test('options flag Cloud9 teams and the opponents they met', () => {
     assert.deepEqual(teams.map((t) => [t.name, t.cloud9, t.metCloud9]), [['Alpha', 0, '2026-02-01'], ['Cloud9 Test', 1, null]])
     assert.deepEqual(coverage[0], { team: 'a', map: 'lotus', rounds: 16, lowRate: 4, opRounds: 11 })
   } finally { db.close() }
+})
+
+test('options calculate a calendar-based cutoff and report unavailable dates', () => {
+  const db = fixture()
+  try {
+    db.exec(`DELETE FROM series_info;
+      INSERT INTO series_info VALUES ('newest', 'New year', '2024-03-01', 0);`)
+    let options = scoutingOptions(db)
+    assert.deepEqual([options.latestMatchDate, options.last90Since], ['2024-03-01', '2023-12-02'])
+
+    db.exec('UPDATE series_info SET date = NULL')
+    options = scoutingOptions(db)
+    assert.deepEqual([options.latestMatchDate, options.last90Since], [null, null])
+  } finally { db.close() }
+})
+
+test('options and brief routes use the global inclusive cutoff and return empty selections', async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'scouting-synthetic-'))
+  const filename = path.join(directory, 'scouting.db')
+  const previousDbPath = process.env.SCOUTING_DB_PATH
+  try {
+    const db = fixture(filename)
+    try {
+      db.exec(`DELETE FROM series_info;
+        INSERT INTO series_info VALUES
+          ('s1', 'At cutoff', '2024-02-29', 0),
+          ('s2', 'Day before', '2024-02-28', 1),
+          ('s3', 'Unrelated newest series', '2024-05-29', 0);
+        INSERT INTO teams VALUES ('c', 'Charlie'), ('d', 'Delta');
+        INSERT INTO rounds VALUES ('s3', 'g', 1, 'c', 'lotus', 'defender'), ('s3', 'g', 1, 'd', 'lotus', 'attacker');
+        INSERT INTO team_rounds VALUES
+          ('s3', 'g', 1, 'c', 1, 20000, 1000, 22000, 5, 3),
+          ('s3', 'g', 1, 'd', 0, 20000, 1000, 22000, 5, 3);`)
+    } finally { db.close() }
+
+    process.env.SCOUTING_DB_PATH = filename
+
+    const optionsResponse = await scouting.request('/api/scouting/options')
+    assert.equal(optionsResponse.status, 200)
+    const options = await optionsResponse.json() as { latestMatchDate: string; last90Since: string }
+    assert.deepEqual([options.latestMatchDate, options.last90Since], ['2024-05-29', '2024-02-29'])
+
+    const cutoffResponse = await scouting.request('/api/scouting/brief?team=a&map=lotus&side=defender&since=2024-02-29')
+    assert.equal(cutoffResponse.status, 200)
+    assert.equal((await cutoffResponse.json() as { sample: { rounds: number } }).sample.rounds, 12)
+
+    const beforeCutoffResponse = await scouting.request('/api/scouting/brief?team=a&map=lotus&side=defender&since=2024-02-28')
+    assert.equal(beforeCutoffResponse.status, 200)
+    assert.equal((await beforeCutoffResponse.json() as { sample: { rounds: number } }).sample.rounds, 16)
+
+    for (const query of [
+      'team=a&map=lotus&side=attacker&since=2024-02-29',
+      'team=a&map=haven&side=defender&since=2024-02-29',
+      'team=b&map=lotus&side=defender&since=2024-02-29',
+    ]) {
+      const response = await scouting.request(`/api/scouting/brief?${query}`)
+      assert.equal(response.status, 200, query)
+      assert.equal((await response.json() as { sample: { rounds: number } }).sample.rounds, 0, query)
+    }
+  } finally {
+    if (previousDbPath === undefined) delete process.env.SCOUTING_DB_PATH
+    else process.env.SCOUTING_DB_PATH = previousDbPath
+    rmSync(directory, { recursive: true, force: true })
+  }
 })
 
 test('invalid brief parameters are rejected', async () => {

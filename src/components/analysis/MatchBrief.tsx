@@ -16,11 +16,18 @@ import { Card, Chips } from './ui'
 // and which rounds to open in the VOD. The same page works on Cloud9 for self-scouting.
 
 interface Team { id: string; name: string; rounds: number; cloud9: number; metCloud9: string | null }
-interface Options { teams: Team[]; coverage: { team: string; map: string; rounds: number; lowRate: number; opRounds: number }[] }
+interface Options {
+  teams: Team[]
+  coverage: { team: string; map: string; rounds: number; lowRate: number; opRounds: number }[]
+  latestMatchDate: string | null
+  last90Since: string | null
+}
 
 const SIDES = ['defender', 'attacker', 'all'] as const
 const SIDE_LABEL: Record<BriefSide, string> = { defender: 'Defense', attacker: 'Attack', all: 'Both sides' }
-const PERIODS = ['', '2026-01-01'] as const
+type Period = 'all' | '2026' | 'last90'
+const PERIODS: readonly Period[] = ['all', '2026', 'last90']
+const PERIOD_LABEL: Record<Period, string> = { all: 'All dates', '2026': '2026 only', last90: 'Last 90 days' }
 const TIME_LABEL = ['0-20s', '20-40s', '40-60s', '60s+']
 const TIME_COLOR = ['#ff4655', '#f5a623', '#4fc3c8', '#7f8cff']
 const CATEGORY_LABEL: Record<UtilityCategory, string> = {
@@ -52,7 +59,7 @@ function defaultPick({ teams, coverage }: Options) {
 function BriefPage({ options }: { options: Options }) {
   const [pick, setPick] = useState(() => defaultPick(options))
   const [side, setSide] = useState<BriefSide>('defender')
-  const [since, setSince] = useState<(typeof PERIODS)[number]>('')
+  const [period, setPeriod] = useState<Period>('all')
   const [lowRate, setLowRate] = useState(false)
   const maps = options.coverage.filter((c) => c.team === pick.team)
   const team = options.teams.find((t) => t.id === pick.team)!
@@ -63,7 +70,11 @@ function BriefPage({ options }: { options: Options }) {
   const group = (name: string, teams: Team[]) => teams.length > 0 && (
     <optgroup label={name}>{teams.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.rounds} rounds)</option>)}</optgroup>
   )
-  const query = new URLSearchParams({ team: pick.team, map: pick.map, side, since, lowRate: lowRate ? '1' : '0' }).toString()
+  const since = period === '2026' ? '2026-01-01' : period === 'last90' && options.latestMatchDate ? options.last90Since : null
+  const periodUnavailable = period === 'last90' && (!options.latestMatchDate || !since)
+  const params = new URLSearchParams({ team: pick.team, map: pick.map, side, lowRate: lowRate ? '1' : '0' })
+  if (since) params.set('since', since)
+  const query = params.toString()
   const hasLowRate = (maps.find((m) => m.map === pick.map)?.lowRate ?? 0) > 0
 
   return (
@@ -83,7 +94,7 @@ function BriefPage({ options }: { options: Options }) {
         </div>
         <div className="scout-field">
           <span>Period</span>
-          <Chips items={PERIODS} value={since} onChange={setSince} labelOf={(p) => (p ? '2026 only' : 'All dates')} />
+          <Chips items={PERIODS} value={period} onChange={setPeriod} labelOf={(p) => PERIOD_LABEL[p]} />
         </div>
         <button className="chip print-button" onClick={() => window.print()}>Print / save PDF</button>
         <div className="scout-field map-field">
@@ -98,12 +109,19 @@ function BriefPage({ options }: { options: Options }) {
           </label>
         )}
       </div>
-      <BriefBody key={query} query={query} self={Boolean(team.cloud9)} />
+      <p className="hint">
+        Team and map round counts show all-date coverage. {options.last90Since && options.latestMatchDate
+          ? `Last 90 days includes matches from ${options.last90Since} through ${options.latestMatchDate}, anchored to the newest database date.`
+          : 'Last 90 days is unavailable because scouting data has no usable newest match date.'}
+      </p>
+      {periodUnavailable
+        ? <p className="status">Last 90 days is unavailable because no usable newest match date is available. Choose All dates or 2026 only.</p>
+        : <BriefBody key={query} query={query} self={Boolean(team.cloud9)} period={period} />}
     </div>
   )
 }
 
-function BriefBody({ query, self }: { query: string; self: boolean }) {
+function BriefBody({ query, self, period }: { query: string; self: boolean; period: Period }) {
   const fetcher = useMemo(() => (signal: AbortSignal) => fetchApiJson<Brief>(`/api/scouting/brief?${query}`, signal), [query])
   const state = useFetch(`brief:${query}`, fetcher)
   if (state.status === 'loading') return <Loading />
@@ -111,7 +129,9 @@ function BriefBody({ query, self }: { query: string; self: boolean }) {
   const brief = state.data
   const { sample } = brief
   const buySide = brief.side === 'attacker' ? 'attack' : brief.side === 'defender' ? 'defense' : undefined
-  if (sample.rounds === 0) return <p className="status">No rounds for this map, side and period. Choose another map or all dates.</p>
+  if (sample.rounds === 0) return <p className="status">
+    No rounds found for {brief.team.name} on {mapName(brief.map)} ({SIDE_LABEL[brief.side]}, {PERIOD_LABEL[period]}). Change the team, map, side or period filters and try again.
+  </p>
   return (
     <>
       <header className="brief-head">
