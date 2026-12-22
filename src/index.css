@@ -349,3 +349,11 @@ tr.low td, li.low, .panel.low > ul { opacity: 0.6; }
   .insight, .panel, .answers { break-inside: avoid; padding: 10px 12px; }
   .heat, .op-map { max-width: 320px; margin: 0 auto; background: #1f2d3a; }
 }
+
+/* Phones: the four main tabs fit in one row without widening the page. */
+@media (max-width: 480px) {
+  .header { padding: 16px; }
+  .header .tab { padding: 8px 10px; }
+  .brief .table th { white-space: normal; }
+  .brief .table th, .brief .table td { padding: 8px 6px; }
+}

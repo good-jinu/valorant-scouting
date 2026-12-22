@@ -6,7 +6,7 @@ Pick the next opponent and get a one-page **Match brief**: what they repeat on a
 
 ## What a coach gets
 
-- **What they repeat.** Each tendency is one sentence with its count, such as "Cypher's Trapwire is cast from C Site in 81% of rounds they play Cypher (43/53)". Nothing is written from fewer than 10 observations.
+- **What they repeat.** Each tendency is one sentence with its count: which ability, from which spot, in how many of the rounds they played that agent. Nothing is written from fewer than 10 observations.
 - **Rounds to watch.** Tendencies list the most recent rounds that show them (date, opponent, map, round), so VOD review starts at the right moment.
 - **Operator profile.** Who holds it, whether it changes hands, where hits come from by 20-second window, forward or passive on defense, and what happens when the holder dies early.
 - **Utility habits.** Heatmaps and round counts per spot for traps, recon, smokes, stall and flashes.
