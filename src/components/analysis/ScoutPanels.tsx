@@ -22,7 +22,7 @@ import {
 // view renders an explicit empty state, never an error.
 
 const BUY_NOTE =
-  'Buy labels: Full = post-buy loadout value 20,000+, Eco = under 5,000, Force/Half split at a 0.7 spend ratio. ' +
+  'Buy labels: Full = post-buy loadout value 20,000+, Eco = under 5,000, Force = under 2,500 team credits left after buying, Half = the rest. ' +
   `Pistol rounds are not buy-typed. Rows and groups with n < ${LOW_SAMPLE} are marked low sample.`
 
 const OTHER_COLOR = '#5a6773'
@@ -301,7 +301,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
                 </li>
               ))}
             </ul>
-            <p className="hint">n on the engagement bars = Operator rounds (n × Operator round rate, rounded).</p>
+            <p className="hint">n on the engagement bars = all Operator rounds. The split covers only rounds where an Operator shot hit.</p>
           </Card>
           <div className="panel wide evidence-only">
             <SourceRows rows={rows} columns={[

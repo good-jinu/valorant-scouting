@@ -27,15 +27,22 @@ def rows(path):
         yield from csv.DictReader(f)
 
 
-def jsonlines(path):
+def jsonlines(path, keep=None):
+    """Yield parsed lines; with `keep`, skip lines that contain none of those strings."""
     process = subprocess.Popen(['zstd', '-dc', str(path)], stdout=subprocess.PIPE, text=True)
     try:
         for line in process.stdout:
-            yield json.loads(line)
+            if keep is None or any(k in line for k in keep):
+                yield json.loads(line)
     finally:
         process.stdout.close()
         if process.wait():
             raise RuntimeError(f'Could not decompress {path}')
+
+
+def short(game):
+    """First block of the game UUID: unique within a series, and keeps the database small."""
+    return game.split('-')[0]
 
 
 def radar(name, position):
@@ -102,7 +109,7 @@ def extract(envelopes, series, games, roster, supplements):
                 xy = radar(meta['map'].lower(), pos)
                 ability = target.get('id')
                 if xy and ability and player['character_name'] and player['player_name']:
-                    casts.append((series, key[0], key[1], team, player['player_name'], player['character_name'], ability, *xy))
+                    casts.append((series, short(key[0]), key[1], team, player['player_name'], player['character_name'], ability, *xy))
             elif typ == 'team-won-round' and pending:
                 key, meta, sides, casts = pending
                 if actor.get('id') in sides:
@@ -115,7 +122,7 @@ def extract(envelopes, series, games, roster, supplements):
         for (gid, number), (meta, sides, casts) in completed.items():
             if gid in ambiguous:
                 continue
-            result_rounds.extend((series, gid, number, team, meta['map'].lower(), side) for team, side in sides.items())
+            result_rounds.extend((series, short(gid), number, team, meta['map'].lower(), side) for team, side in sides.items())
             result_casts.extend(casts)
     return result_rounds, result_casts
 

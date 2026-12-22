@@ -84,7 +84,7 @@ export function ScoutEmpty({ title, reason }: { title: string; reason?: string }
       <Card title={title} note="No data for this view" wide>
         <p className="hint" style={{ marginTop: 0 }}>
           {reason ??
-            'The loaded analysis bundle does not include this view yet. The panel fills in once the exporter ships it; the rest of the app is unaffected.'}
+            'This view is neither in the analysis bundle nor in the scouting database. Run the pipeline to fill it in; the rest of the app is unaffected.'}
         </p>
         <p className="hint">To preview the layout with labeled mock data, run <code>npm run dev:mock</code>.</p>
       </Card>

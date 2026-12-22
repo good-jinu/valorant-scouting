@@ -1,13 +1,16 @@
 import { and, eq } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { compress } from 'hono/compress'
 import type { Context } from 'hono'
 import { DATASET, JSON_VIEWS, OPTIONAL_JSON_VIEWS, type OptionalJsonView } from './bundle.ts'
 import { db } from './db/client.ts'
 import { artifacts } from './db/schema.ts'
 import { mockEnabled, mockView } from './mock.ts'
-import { scouting } from './scouting.ts'
+import { cached, openScoutingDb, scouting } from './scouting.ts'
+import { scoutingViews } from './views.ts'
 
 export const api = new Hono()
+api.use('/api/*', compress())
 api.route('/', scouting)
 
 const MAP_NAME = /^[a-z]+$/
@@ -42,7 +45,11 @@ api.get('/api/analysis/:view', (c) => {
     .where(and(eq(artifacts.dataset, DATASET), eq(artifacts.name, view)))
     .get()
   if (!row && optional) {
-    // No real data for this view: the labeled mock when SCOUT_MOCK=1, otherwise an empty state.
+    // Not in the bundle: computed from scouting.db, else the labeled mock when SCOUT_MOCK=1, else an empty state.
+    const db = openScoutingDb()
+    if (db) {
+      try { return c.json(cached(db, 'views', () => scoutingViews(db))[view as OptionalJsonView]) } finally { db.close() }
+    }
     const mock = mockEnabled() ? mockView(view as OptionalJsonView) : undefined
     return c.json(mock ?? { empty: true, view })
   }

@@ -9,6 +9,7 @@ import { mockView } from './mock.ts'
 
 // An empty database, so the optional views have no real data.
 process.env.DB_PATH = path.join(mkdtempSync(path.join(tmpdir(), 'scout-mock-')), 'app.db')
+process.env.SCOUTING_DB_PATH = path.join(path.dirname(process.env.DB_PATH), 'none.db')
 const { api } = await import('./app.ts')
 
 const rate = (v: number) => v >= 0 && v <= 1

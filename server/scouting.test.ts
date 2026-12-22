@@ -1,44 +1,131 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import Database from 'better-sqlite3'
-import { scouting, scoutingOptions, scoutingReport } from './scouting.ts'
+import { buyType, matchBrief } from './brief.ts'
+import { scouting, scoutingOptions } from './scouting.ts'
+import { scoutingViews } from './views.ts'
 
-test('scouting counts distinct eligible rounds, including rounds without casts', () => {
+// Synthetic rounds only: team "a" against "b" on lotus. Odd facts are listed where they are made.
+function fixture() {
   const db = new Database(':memory:')
+  db.exec(`
+    CREATE TABLE teams(id TEXT, name TEXT);
+    CREATE TABLE rounds(series TEXT, game TEXT, round INTEGER, team TEXT, map TEXT, side TEXT);
+    CREATE TABLE casts(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, ability TEXT, x REAL, y REAL, zone TEXT);
+    CREATE TABLE series_info(series TEXT, event TEXT, date TEXT, low_rate INTEGER);
+    CREATE TABLE spawns(map TEXT, ax REAL, ay REAL, dx REAL, dy REAL);
+    CREATE TABLE team_rounds(series TEXT, game TEXT, round INTEGER, team TEXT, won INTEGER, start_money INTEGER, end_money INTEGER, loadout INTEGER, util_uses INTEGER, util_pre_plant INTEGER);
+    CREATE TABLE loadouts(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, primary_weapon TEXT, sidearm TEXT, shield TEXT, has_op INTEGER, carried_op INTEGER, died INTEGER);
+    CREATE TABLE kills(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, weapon TEXT, t REAL, x REAL, y REAL, zone TEXT, victim_team TEXT, victim TEXT, victim_agent TEXT, victim_had_op INTEGER, vx REAL, vy REAL, victim_zone TEXT);
+    CREATE TABLE op_hits(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, t REAL, x REAL, y REAL, zone TEXT);
+    CREATE TABLE plants(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, t REAL, site TEXT);
+    INSERT INTO teams VALUES ('a', 'Alpha'), ('b', 'Cloud9 Test');
+    INSERT INTO series_info VALUES ('s1', 'Event', '2026-02-01', 0), ('s2', 'Old event', '2025-02-01', 1);
+    INSERT INTO spawns VALUES ('lotus', 0.5, 1, 0.5, 0);
+  `)
+  const run = (table: string, ...v: unknown[]) => db.prepare(`INSERT INTO ${table} VALUES (${v.map(() => '?').join(',')})`).run(...v)
+  // s1: rounds 1-12 on defense at full rate. s2: rounds 1-4 on defense at 1 Hz.
+  for (const [s, count] of [['s1', 12], ['s2', 4]] as const) for (let n = 1; n <= count; n++) {
+    run('rounds', s, 'g', n, 'a', 'lotus', 'defender')
+    run('rounds', s, 'g', n, 'b', 'lotus', 'attacker')
+    const won = Number(n % 2 === 0)
+    run('team_rounds', s, 'g', n, 'a', won, 20_000, 1_000, n === 1 ? 4_000 : 22_000, 5, 3)
+    run('team_rounds', s, 'g', n, 'b', 1 - won, 20_000, 1_000, 22_000, 5, 3)
+    // P1 holds the Operator from round 2; P2 takes over in round 12.
+    run('loadouts', s, 'g', n, 'a', 'P1', 'cypher', 'operator', 'ghost', 'heavyshield', Number(n > 1 && n < 12), 0, Number(n === 3))
+    run('loadouts', s, 'g', n, 'a', 'P2', 'jett', null, 'classic', 'lightshield', Number(n === 12), 0, 0)
+    if (n > 1) run('op_hits', s, 'g', n, 'a', 'P1', 'cypher', n * 5, 0.5, n < 11 ? 0.2 : 0.9, n < 11 ? 'A Site' : 'A Main')
+    if (n <= 9) for (const x of [0.1, 0.1]) run('casts', s, 'g', n, 'a', 'P1', 'cypher', 'trapwire', x, 0.2, 'A Main')
+  }
+  run('kills', 's1', 'g', 3, 'b', 'X', 'sova', 'vandal', 15, 0, 0, 'Mid', 'a', 'P1', 'cypher', 1, 0, 0, 'A Site')
+  run('kills', 's1', 'g', 4, 'a', 'P1', 'cypher', 'operator', 20, 0.5, 0.2, 'A Site', 'b', 'X', 'sova', 0, 0, 0, 'Mid')
+  run('plants', 's1', 'g', 5, 'b', 'X', 30, 'A')
+  return db
+}
+
+test('the brief counts rounds, not casts, and keeps 1 Hz series out of positions only', () => {
+  const db = fixture()
   try {
-    db.exec(`
-      CREATE TABLE rounds (series TEXT, game TEXT, round INTEGER, team TEXT, map TEXT, side TEXT);
-      CREATE TABLE teams (id TEXT, name TEXT);
-      INSERT INTO teams VALUES ('Cloud9', 'Cloud9'), ('Other', 'Other');
-      CREATE TABLE casts (series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, ability TEXT, x REAL, y REAL);
-      INSERT INTO rounds VALUES ('1','1',1,'Cloud9','lotus','defender'), ('1','1',2,'Cloud9','lotus','defender'),
-        ('1','1',3,'Cloud9','lotus','attacker'), ('2','1',1,'Other','lotus','defender');
-      INSERT INTO casts VALUES ('1','1',1,'Cloud9','P','Cypher','Trapwire',0.1,0.2),
-        ('1','1',1,'Cloud9','P','Cypher','Trapwire',0.1,0.2),
-        ('1','1',3,'Cloud9','P','Cypher','Trapwire',0.1,0.2),
-        ('2','1',1,'Other','P','Cypher','Trapwire',0.1,0.2);
-    `)
-    assert.deepEqual(scoutingOptions(db), {
-      teams: [{ id: 'Cloud9', name: 'Cloud9' }, { id: 'Other', name: 'Other' }],
-      maps: ['lotus'],
-      coverage: [
-        { team: 'Cloud9', map: 'lotus', rounds: 3, casts: 3 },
-        { team: 'Other', map: 'lotus', rounds: 1, casts: 1 },
-      ],
-    })
-    const report = scoutingReport(db, 'Cloud9', 'lotus', 'defender')
-    assert.equal(report.rounds, 2)
-    assert.equal(report.matches, 1)
-    assert.equal(report.insights.length, 1)
-    assert.equal(report.insights[0].rounds, 1)
-    assert.equal(report.insights[0].casts, 2)
-    assert.equal(report.insights[0].grid[6][3], 2)
-    assert.equal(scoutingReport(db, 'Cloud9', 'lotus', 'all').insights[0].rounds, 2)
-    assert.equal(scoutingReport(db, 'Cloud9', 'haven', 'all').rounds, 0)
+    const brief = matchBrief(db, 'a', 'lotus', 'defender')
+    assert.equal(brief.sample.rounds, 16)
+    assert.equal(brief.sample.positionRounds, 12)
+    assert.equal(brief.sample.lowRateRounds, 4)
+    // Possession uses every non-pistol round (11 + 3); hits use the 11 full-rate ones.
+    assert.deepEqual(brief.operator.presence, { k: 14, n: 14 })
+    assert.deepEqual(brief.operator.buckets.reduce((x, y) => x + y, 0), 11)
+    assert.deepEqual(brief.operator.forward, { k: 2, n: 11 })
+    assert.equal(brief.operator.zones[0].zone, 'A Site')
+    // Two charges per round in the same zone count as one round, over rounds with the agent.
+    assert.equal(brief.utility[0].casts, 18)
+    assert.equal(brief.utility[0].zones[0].rounds, 9)
+    assert.equal(brief.utility[0].agentRounds, 12)
+    assert.equal(matchBrief(db, 'a', 'lotus', 'defender', true).sample.positionRounds, 16)
+    assert.equal(matchBrief(db, 'a', 'lotus', 'defender', false, '2026-01-01').sample.rounds, 12)
   } finally { db.close() }
 })
 
-test('invalid report parameters are rejected', async () => {
-  const res = await scouting.request('/api/scouting/report?team=Cloud9&map=lotus&side=invalid')
-  assert.equal(res.status, 400)
+test('Operator holder, hand-over and early-death counts', () => {
+  const db = fixture()
+  try {
+    const { operator } = matchBrief(db, 'a', 'lotus', 'defender', false, '2026-01-01')
+    assert.deepEqual(operator.holders.map((h) => [h.player, h.rounds]), [['P1', 10], ['P2', 1]])
+    assert.deepEqual(operator.shifts, { k: 1, n: 10 })
+    assert.deepEqual(operator.winHolderDiedEarly, { k: 0, n: 1 })
+    assert.deepEqual(operator.winOtherwise, { k: 6, n: 10 })
+  } finally { db.close() }
+})
+
+test('every insight has evidence, and thin samples produce none', () => {
+  const db = fixture()
+  try {
+    const brief = matchBrief(db, 'a', 'lotus', 'defender')
+    assert.ok(brief.insights.some((i) => i.id === 'op-zone'))
+    for (const i of brief.insights) {
+      assert.ok(i.tally.n >= 10 && i.tally.k <= i.tally.n, i.id)
+      assert.ok(['op-depth', 'op-time'].includes(i.id) || i.rounds.length > 0, i.id)
+    }
+    const empty = matchBrief(db, 'a', 'haven', 'attacker')
+    assert.equal(empty.sample.rounds, 0)
+    assert.ok(empty.insights.every((i) => i.unit.includes('all maps')))
+    assert.deepEqual(empty.answers, [])
+  } finally { db.close() }
+})
+
+test('contract views are computed with n and low-sample flags', () => {
+  const db = fixture()
+  try {
+    // 16 rounds is under the 20-round listing threshold.
+    assert.equal(scoutingViews(db).operator.rows.length, 0)
+    for (let n = 13; n <= 17; n++) {
+      db.prepare("INSERT INTO rounds VALUES ('s1','g',?,'a','lotus','defender')").run(n)
+      db.prepare("INSERT INTO team_rounds VALUES ('s1','g',?,'a',1,20000,1000,3000,5,3)").run(n)
+    }
+    const { operator, econ_scouting } = scoutingViews(db)
+    const full = operator.rows.find((r) => r.buy_type === 'full')!
+    assert.equal(full.n, 14)
+    assert.equal(full.operator_round_rate, 1)
+    assert.equal(full.kill_positions.length, 1)
+    assert.equal(operator.rows.find((r) => r.buy_type === 'eco')!.low_sample, true)
+    assert.equal(econ_scouting.rows.filter((r) => r.buy_type === 'full').reduce((n, r) => n + r.n, 0), 14)
+  } finally { db.close() }
+})
+
+test('buy types follow the analysis project rules', () => {
+  const buy = (round: number, loadout: number, end_money: number) => buyType({ round, loadout, end_money })
+  assert.deepEqual([buy(13, 9e4, 0), buy(25, 9e4, 0), buy(3, 4999, 0), buy(3, 20_000, 0), buy(3, 9000, 2499), buy(3, 9000, 2500)],
+    ['Pistol', 'Overtime', 'Eco', 'Full', 'Force', 'Half'])
+})
+
+test('options flag Cloud9 teams and the opponents they met', () => {
+  const db = fixture()
+  try {
+    const { teams, coverage } = scoutingOptions(db)
+    assert.deepEqual(teams.map((t) => [t.name, t.cloud9, t.metCloud9]), [['Alpha', 0, '2026-02-01'], ['Cloud9 Test', 1, null]])
+    assert.deepEqual(coverage[0], { team: 'a', map: 'lotus', rounds: 16, lowRate: 4, opRounds: 11 })
+  } finally { db.close() }
+})
+
+test('invalid brief parameters are rejected', async () => {
+  for (const q of ['map=lotus', 'team=a&map=lotus&side=invalid', 'team=a&map=lotus&since=yesterday'])
+    assert.equal((await scouting.request(`/api/scouting/brief?${q}`)).status, 400)
 })

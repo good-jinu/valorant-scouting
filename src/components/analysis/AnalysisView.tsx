@@ -4,9 +4,9 @@ import { fetchApiJson } from '../../api/errors'
 import { useFetch } from '../../hooks/useFetch'
 import { AgentsPanel } from './Agents'
 import { EconomyPanel } from './Economy'
+import { MatchBriefPanel } from './MatchBrief'
 import { OverviewPanel } from './Overview'
 import { PositionsPanel } from './Positions'
-import { ScoutingPanel } from './Scouting'
 import { EconomyScoutingPanel, OperatorPanel } from './ScoutPanels'
 import { SkillsPanel } from './Skills'
 import { TeamsPanel } from './Teams'
@@ -16,7 +16,7 @@ import { isMockMeta } from './scout/model'
 
 // Sub-navigation for the analysis of Cloud9's VALORANT data (from cloud9-hackathon).
 const SECTIONS = {
-  scouting: { label: 'Opponent scouting', View: ScoutingPanel },
+  scouting: { label: 'Match brief', View: MatchBriefPanel },
   econScouting: { label: 'Economy scouting', View: EconomyScoutingPanel },
   operator: { label: 'Operator', View: OperatorPanel },
   overview: { label: 'Overview', View: OverviewPanel },
@@ -33,15 +33,15 @@ type SectionId = keyof typeof SECTIONS
 const SCOUT_SECTIONS: SectionId[] = ['econScouting', 'operator']
 
 const fetchScoutingOptions = (signal: AbortSignal) =>
-  fetchApiJson<{ teams: unknown[]; maps: unknown[] }>('/api/scouting/options', signal)
+  fetchApiJson<{ coverage: unknown[] }>('/api/scouting/options', signal)
 
 // Open on the first section this deployment has data for, so the first screen is never empty.
 function useDefaultSection(): SectionId | null {
-  const options = useFetch('analysis:scouting-options', fetchScoutingOptions)
+  const options = useFetch('scouting:options', fetchScoutingOptions)
   const meta = useFetch('analysis:meta', fetchMeta)
   const econ = useFetch('analysis:econ_scouting', fetchEconScouting)
   if ([options, meta, econ].some((s) => s.status === 'loading')) return null
-  if (options.status === 'success' && options.data.teams.length > 0 && options.data.maps.length > 0) return 'scouting'
+  if (options.status === 'success' && options.data.coverage.length > 0) return 'scouting'
   if (econ.status === 'success' && econ.data && econ.data.rows.length > 0 && !isMockMeta(econ.data.meta))
     return 'econScouting'
   if (meta.status === 'success') return 'overview'
@@ -61,9 +61,9 @@ export function AnalysisView() {
     <div>
       <header className="page-head">
         <div>
-          <h2>Cloud9 VALORANT analysis</h2>
+          <h2>{section === 'scouting' ? 'Match brief' : 'Cloud9 VALORANT analysis'}</h2>
           <p>
-            {section === 'scouting' ? 'Opponent and self-scouting from event-level data'
+            {section === 'scouting' ? 'What the next opponent repeats, how often, and which rounds show it'
               : SCOUT_SECTIONS.includes(section) ? 'How a team buys and plays in each economic state, per map and side'
               : meta.status === 'success'
               ? `${meta.data.games.toLocaleString()} games · ${meta.data.rounds.toLocaleString()} rounds · ${meta.data.positions.toLocaleString()} position events`

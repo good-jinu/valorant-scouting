@@ -1,0 +1,76 @@
+// Shape of GET /api/scouting/brief. Types only, shared by the server and the client.
+
+export type BriefSide = 'all' | 'attacker' | 'defender'
+
+/** A count over its denominator. Every share in the brief is sent as one, never as a bare percentage. */
+export interface Tally { k: number; n: number }
+
+/** One round to open in the VOD. */
+export interface RoundRef { date: string; event: string; opponent: string; map: string; round: number; won: boolean }
+
+export interface Insight {
+  id: string
+  topic: 'operator' | 'utility' | 'economy' | 'sites'
+  /** What they do, as one sentence with its numbers. */
+  text: string
+  tally: Tally
+  /** What the numbers count. */
+  unit: string
+  rounds: RoundRef[]
+}
+
+export interface Answer { id: string; text: string; evidence: string; n: number }
+
+export interface HitPoint { x: number; y: number; zone: string; bucket: number; player: string; count: number }
+
+export interface OperatorBrief {
+  /** Rounds that started with at least one Operator, over rounds that are not pistol rounds. */
+  presence: Tally
+  /** The same for every other team on this map and side. */
+  baseline: Tally
+  byBuy: { buy: string; presence: Tally }[]
+  holders: { player: string; agent: string; rounds: number; allMaps: number }[]
+  /** Consecutive Operator rounds of one game in which the holder changed. */
+  shifts: Tally
+  hits: HitPoint[]
+  zones: { zone: string; hits: number; rounds: number; buckets: number[]; refs: RoundRef[] }[]
+  buckets: number[]
+  /** Defensive hits from closer to the attacker spawn than to the defender spawn (straight line). */
+  forward: Tally | null
+  /** Rounds won when an Operator holder died in the first 40 seconds, and in all other Operator rounds. */
+  winHolderDiedEarly: Tally
+  winOtherwise: Tally
+  deaths: { zone: string; count: number }[]
+  deathWeapons: { weapon: string; count: number }[]
+}
+
+export interface UtilityBrief {
+  ability: string
+  category: UtilityCategory
+  agent: string
+  /** Rounds in which the team played this agent. */
+  agentRounds: number
+  casts: number
+  players: string[]
+  zones: { zone: string; rounds: number; refs: RoundRef[] }[]
+  /** 32x32 cast counts in radar space, row 0 at the top. */
+  grid: number[][]
+}
+export type UtilityCategory = 'placeable' | 'recon' | 'smoke' | 'stall' | 'flash'
+
+export interface Brief {
+  team: { id: string; name: string }
+  map: string
+  side: BriefSide
+  sample: {
+    rounds: number; matches: number; from: string; to: string; won: number
+    /** Rounds left out of position and timing metrics because the feed is sampled at 1 Hz. */
+    lowRateRounds: number; positionRounds: number; includesLowRate: boolean
+  }
+  insights: Insight[]
+  answers: Answer[]
+  operator: OperatorBrief
+  utility: UtilityBrief[]
+  economy: { buy: string; rounds: number; won: number }[]
+  sites: { site: string; plants: number; won: number }[]
+}
