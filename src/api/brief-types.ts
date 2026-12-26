@@ -8,6 +8,16 @@ export interface Tally { k: number; n: number }
 /** One round to open in the VOD. */
 export interface RoundRef { date: string; event: string; opponent: string; map: string; round: number; won: boolean }
 
+/** How current a habit is. The cutoff is 90 days before the newest match in the database. */
+export interface History {
+  /** Date of the newest round that shows the habit. */
+  lastSeen: string
+  /** The same count over the last 90 days. Null when the team has no such rounds to compare with. */
+  recent: Tally | null
+  /** `absent`: the situation has not come up in the last 90 days. `changed`: the share moved clearly. */
+  trend: 'changed' | 'absent' | null
+}
+
 export interface Insight {
   id: string
   topic: 'operator' | 'utility' | 'economy' | 'sites'
@@ -17,9 +27,14 @@ export interface Insight {
   /** What the numbers count. */
   unit: string
   rounds: RoundRef[]
+  history: History
 }
 
-export interface Answer { id: string; text: string; evidence: string; n: number }
+export interface Answer {
+  id: string; text: string; evidence: string; n: number
+  /** Set when the suggestion rests on one habit; `unit` names what its counts are out of. */
+  history?: History & { unit: string }
+}
 
 export interface HitPoint { x: number; y: number; zone: string; bucket: number; player: string; count: number }
 
@@ -66,6 +81,8 @@ export interface Brief {
     rounds: number; matches: number; from: string; to: string; won: number
     /** Rounds left out of position and timing metrics because the feed is sampled at 1 Hz. */
     lowRateRounds: number; positionRounds: number; includesLowRate: boolean
+    /** Rounds in the last 90 days of the database. */
+    recentRounds: number
   }
   insights: Insight[]
   answers: Answer[]

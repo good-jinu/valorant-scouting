@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3'
 import type {
-  Answer, Brief, BriefSide, HitPoint, Insight, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
+  Answer, Brief, BriefSide, History, HitPoint, Insight, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
 } from '../src/api/brief-types.ts'
 
 // The one-page Match brief: what an opponent repeats on one map and side, how often, and the
@@ -82,7 +82,7 @@ export function hasBriefData(db: Database.Database) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'op_hits'").get())
 }
 
-export function matchBrief(db: Database.Database, team: string, map: string, side: BriefSide, includeLowRate = false, since = ''): Brief {
+export function matchBrief(db: Database.Database, team: string, map: string, side: BriefSide, lowRate: boolean | 'auto' = 'auto', since = ''): Brief {
   const name = (db.prepare('SELECT name FROM teams WHERE id = ?').get(team) as { name: string } | undefined)?.name ?? team
   const all: RoundRow[] = withBuyType(db.prepare(`
     SELECT r.series, r.game, r.round, r.team, r.map, r.side, tr.won, tr.start_money, tr.end_money, tr.loadout,
@@ -93,7 +93,10 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
     WHERE r.team = ? AND s.date >= ? ORDER BY s.date DESC, r.series, r.game, r.round
   `).all(team, since) as Omit<RoundRow, 'buy'>[])
   const selected = all.filter((r) => r.map === map && (side === 'all' || r.side === side))
-  // Positions and timing leave out the 1 Hz series unless asked; possession and economy keep them.
+  // Positions and timing leave out the 1 Hz series; possession and economy keep them. When the
+  // full-rate rounds are too few to say anything, `auto` uses the 1 Hz ones instead of an empty page.
+  const lowRateRounds = selected.filter((r) => r.low_rate).length
+  const includeLowRate = lowRate === 'auto' ? lowRateRounds > 0 && selected.length - lowRateRounds < MIN_N : lowRate
   const positioned = selected.filter((r) => includeLowRate || !r.low_rate)
   const inSelection = new Map(selected.map((r) => [key(r), r]))
   const inPosition = new Map(positioned.map((r) => [key(r), r]))
@@ -116,8 +119,21 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
     return out
   }
 
-  const operator = operatorBrief(db, team, map, side, since, selected, inSelection, inPosition, loadouts, refs)
-  const utility = utilityBrief(db, team, map, positioned, inPosition, loadouts, refs)
+  const { cutoff } = db.prepare("SELECT COALESCE(date(MAX(date), '-90 days'), '') AS cutoff FROM series_info").get() as { cutoff: string }
+  const isRecent = (k: string) => byKey.get(k)!.date >= cutoff
+  // Recounts a habit over the last 90 days. `pool` holds the rounds that could have shown it: without
+  // recent rounds there, silence means missing data, not a dropped habit.
+  const historyIn = (pool: RoundRow[]): Track => (shown, of) => {
+    const lastSeen = shown.reduce((d, k) => (byKey.get(k)!.date > d ? byKey.get(k)!.date : d), '')
+    if (since >= cutoff || !pool.some((r) => r.date >= cutoff)) return { lastSeen, recent: null, trend: null }
+    const recent = { k: shown.filter(isRecent).length, n: of.filter(isRecent).length }
+    const moved = recent.n >= MIN_N && Math.abs(recent.k / recent.n - shown.length / of.length) >= MIN_GAP
+    return { lastSeen, recent, trend: recent.n === 0 ? 'absent' : moved ? 'changed' : null }
+  }
+  const track = historyIn(selected), trackPosition = historyIn(positioned)
+
+  const { operator, hits } = operatorBrief(db, team, map, side, since, selected, inSelection, inPosition, loadouts, refs)
+  const { utility, histories } = utilityBrief(db, team, map, positioned, inPosition, loadouts, refs, trackPosition)
 
   const economy = ['Pistol', 'Bonus', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
     const rows = selected.filter((r) => r.buy === buy)
@@ -136,29 +152,41 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
   const sites = side === 'all' ? [] : sitesFor(side)
 
   const insights = [
-    ...operatorInsights(operator, map, side, selected, loadouts, refs),
-    ...utilityInsights(utility),
-    ...siteInsights(sites, side, plants, refs),
-    ...economyInsights(all, refs),
+    ...operatorInsights(operator, hits, map, side, selected, loadouts, refs, track, trackPosition),
+    ...utilityInsights(utility, histories),
+    ...siteInsights(sites, side, plants, refs, trackPosition),
+    ...economyInsights(all, refs, historyIn(all)),
   ]
   const dates = selected.map((r) => r.date).sort()
+  const opKeys = new Set(loadouts.filter((l) => l.has_op).map(key))
+  const fullBuys = selected.filter((r) => r.buy === 'Full').map(key)
+  const answerHistory: AnswerHistory = {
+    utility: histories,
+    fullBuyOperator: track(fullBuys.filter((k) => opKeys.has(k)), fullBuys),
+    openingHits: trackPosition(hits.filter((h) => bucketOf(h.t) === 0).map(key), hits.map(key)),
+  }
   return {
     team: { id: team, name }, map, side,
     sample: {
       rounds: selected.length, matches: new Set(selected.map(gameKey)).size,
       from: dates[0] ?? '', to: dates[dates.length - 1] ?? '', won: selected.filter((r) => r.won).length,
-      lowRateRounds: selected.filter((r) => r.low_rate).length, positionRounds: positioned.length, includesLowRate: includeLowRate,
+      lowRateRounds, positionRounds: positioned.length, includesLowRate: includeLowRate,
+      recentRounds: selected.filter((r) => r.date >= cutoff).length,
     },
-    insights, answers: answers(operator, utility, sites, side), operator, utility, economy, sites,
+    insights, answers: answers(operator, utility, sites, side, answerHistory), operator, utility, economy, sites,
   }
 }
 
 type Refs = (rows: { series: string; game: string; round: number }[]) => RoundRef[]
+/** Takes the round keys behind a tally: those that show the habit, and all it is counted over. */
+type Track = (shown: string[], of: string[]) => History
+interface HitRow { series: string; game: string; round: number; player: string; t: number; x: number; y: number; zone: string | null; forward: boolean }
+interface AnswerHistory { utility: Map<string, History>; fullBuyOperator: History; openingHits: History }
 
 function operatorBrief(
   db: Database.Database, team: string, map: string, side: BriefSide, since: string, selected: RoundRow[],
   inSelection: Map<string, RoundRow>, inPosition: Map<string, RoundRow>, loadouts: LoadoutRow[], refs: Refs,
-): OperatorBrief {
+): { operator: OperatorBrief; hits: HitRow[] } {
   const holds = loadouts.filter((l) => l.has_op)
   const here = holds.filter((l) => inSelection.has(key(l)))
   const opRounds = new Set(here.map(key))
@@ -181,11 +209,13 @@ function operatorBrief(
     if (![...b].some((p) => a.has(p))) shifts.k++
   }
 
-  const hits = (db.prepare(`
+  const spawn = db.prepare('SELECT ax, ay, dx, dy FROM spawns WHERE map = ?').get(map) as { ax: number; ay: number; dx: number; dy: number } | undefined
+  const hits: HitRow[] = (db.prepare(`
     SELECT h.series, h.game, h.round, h.player, h.t, h.x, h.y, h.zone
     FROM rounds r JOIN op_hits h USING (series, game, round, team) WHERE r.team = ? AND r.map = ?
-  `).all(team, map) as { series: string; game: string; round: number; player: string; t: number; x: number; y: number; zone: string | null }[])
+  `).all(team, map) as Omit<HitRow, 'forward'>[])
     .filter((h) => inPosition.has(key(h)) && h.zone !== null)
+    .map((h) => ({ ...h, forward: Boolean(spawn) && Math.hypot(h.x - spawn!.ax, h.y - spawn!.ay) < Math.hypot(h.x - spawn!.dx, h.y - spawn!.dy) }))
   const binned = new Map<string, HitPoint>()
   for (const h of hits) {
     const x = (Math.floor(h.x * 64) + 0.5) / 64, y = (Math.floor(h.y * 64) + 0.5) / 64
@@ -202,11 +232,7 @@ function operatorBrief(
     for (const h of rows) b[bucketOf(h.t)]++
     return { zone, hits: n, rounds: new Set(rows.map(key)).size, buckets: b, refs: refs(rows) }
   })
-  const spawn = db.prepare('SELECT ax, ay, dx, dy FROM spawns WHERE map = ?').get(map) as { ax: number; ay: number; dx: number; dy: number } | undefined
-  const defended = hits.filter((h) => inPosition.get(key(h))!.side === 'defender')
-  const forward = spawn && side === 'defender'
-    ? { k: defended.filter((h) => Math.hypot(h.x - spawn.ax, h.y - spawn.ay) < Math.hypot(h.x - spawn.dx, h.y - spawn.dy)).length, n: defended.length }
-    : null
+  const forward = spawn && side === 'defender' ? { k: hits.filter((h) => h.forward).length, n: hits.length } : null
 
   const outcome = (keys: string[]): Tally => ({ k: keys.filter((k) => inSelection.get(k)!.won).length, n: keys.length })
   const deaths = (db.prepare(`
@@ -219,7 +245,7 @@ function operatorBrief(
   const timed = [...opRounds].filter((k) => inPosition.has(k))
 
   const allMaps = new Map(counts(holds, (l) => `${l.player}|${l.agent}`))
-  return {
+  const operator: OperatorBrief = {
     presence: { k: gun.filter((r) => opRounds.has(key(r))).length, n: gun.length }, baseline,
     byBuy: ['Bonus', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
       const rows = selected.filter((r) => r.buy === buy)
@@ -235,19 +261,22 @@ function operatorBrief(
     deaths: counts(deaths, (d) => d.victim_zone).map(([zone, count]) => ({ zone, count })),
     deathWeapons: counts(deaths, (d) => d.weapon).map(([weapon, count]) => ({ weapon, count })),
   }
+  return { operator, hits }
 }
 
 function utilityBrief(
   db: Database.Database, team: string, map: string, positioned: RoundRow[], inPosition: Map<string, RoundRow>,
-  loadouts: LoadoutRow[], refs: Refs,
-): UtilityBrief[] {
+  loadouts: LoadoutRow[], refs: Refs, track: Track,
+): { utility: UtilityBrief[]; histories: Map<string, History> } {
+  // Per ability, how current its most used spot is.
+  const histories = new Map<string, History>()
   const agentRounds = new Map<string, Set<string>>()
   for (const l of loadouts) {
     if (!inPosition.has(key(l))) continue
     if (!agentRounds.has(l.agent)) agentRounds.set(l.agent, new Set())
     agentRounds.get(l.agent)!.add(key(l))
   }
-  if (positioned.length === 0) return []
+  if (positioned.length === 0) return { utility: [], histories }
   const casts = (db.prepare(`
     SELECT c.series, c.game, c.round, c.player, c.agent, c.ability, c.x, c.y, c.zone
     FROM rounds r JOIN casts c USING (series, game, round, team) WHERE r.team = ? AND r.map = ?
@@ -255,11 +284,13 @@ function utilityBrief(
     .filter((c) => c.ability in UTILITY && c.zone !== null && inPosition.has(key(c)))
   const groups = new Map<string, typeof casts>()
   for (const c of casts) groups.set(`${c.agent}|${c.ability}`, [...(groups.get(`${c.agent}|${c.ability}`) ?? []), c])
-  return [...groups.values()].map((rows) => {
+  const utility = [...groups.values()].map((rows) => {
     const grid = Array.from({ length: BINS }, () => Array<number>(BINS).fill(0))
     for (const c of rows) if (c.x < 1 && c.y < 1) grid[Math.floor(c.y * BINS)][Math.floor(c.x * BINS)]++
     // One round counts once per zone, however many charges were used there.
     const perRound = [...new Map(rows.map((c) => [`${key(c)}|${c.zone}`, c])).values()]
+    const [topZone] = counts(perRound, (c) => c.zone)[0]
+    histories.set(utilityId(rows[0]), track(perRound.filter((c) => c.zone === topZone).map(key), [...(agentRounds.get(rows[0].agent) ?? [])]))
     return {
       ability: rows[0].ability, category: UTILITY[rows[0].ability], agent: rows[0].agent,
       agentRounds: agentRounds.get(rows[0].agent)?.size ?? 0, casts: rows.length,
@@ -271,22 +302,31 @@ function utilityBrief(
     }
   }).filter((u) => u.agentRounds > 0).sort((a, b) =>
     CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || b.agentRounds - a.agentRounds || b.casts - a.casts)
+  return { utility, histories }
 }
+const utilityId = (u: { agent: string; ability: string }) => `util-${u.agent}-${u.ability}`
 
 const sideText = (side: BriefSide) => (side === 'attacker' ? 'on attack' : side === 'defender' ? 'on defense' : 'on both sides')
 
-function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selected: RoundRow[], loadouts: LoadoutRow[], refs: Refs): Insight[] {
+function operatorInsights(
+  op: OperatorBrief, hits: HitRow[], map: string, side: BriefSide, selected: RoundRow[], loadouts: LoadoutRow[], refs: Refs,
+  track: Track, trackPosition: Track,
+): Insight[] {
   const out: Insight[] = []
   const chosen = new Set(selected.map(key))
   const opRows = loadouts.filter((l) => l.has_op && chosen.has(key(l)))
+  const opKeys = [...new Set(opRows.map(key))]
+  const hitHistory = (shows: (h: HitRow) => boolean) => trackPosition(hits.filter(shows).map(key), hits.map(key))
   if (op.presence.n >= MIN_N && op.presence.k > 0) {
     const usual = op.baseline.n >= MIN_N ? ` Other teams here: ${percent(op.baseline)}.` : ''
+    const gun = selected.filter((r) => r.buy !== 'Pistol').map(key)
     out.push({
       id: 'op-presence', topic: 'operator', tally: op.presence, unit: 'non-pistol rounds',
       text: `They start ${percent(op.presence)} of non-pistol rounds ${sideText(side)} with an Operator.${usual}`, rounds: refs(opRows),
+      history: track(gun.filter((k) => opKeys.includes(k)), gun),
     })
   }
-  const opRounds = new Set(opRows.map(key)).size
+  const opRounds = opKeys.length
   const top = op.holders[0]
   if (top && opRounds >= MIN_N) {
     const byPlayer = counts(opRows, (l) => l.player)
@@ -303,6 +343,7 @@ function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selec
         ? `${player} (${agents}) holds the Operator in ${percent(tally)} of their Operator rounds.${shift}`
         : `No fixed Operator player: ${players} players have held it, ${player} (${agents}) most often.${shift}`,
       rounds: refs(opRows.filter((l) => l.player === player)),
+      history: track(opRows.filter((l) => l.player === player).map(key), opKeys),
     })
   }
   const total = op.buckets.reduce((a, b) => a + b, 0)
@@ -314,7 +355,7 @@ function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selec
       id: 'op-zone', topic: 'operator', tally, unit: 'Operator hits',
       text: `Their most common Operator spot is ${zone.zone}: ${percent(tally)} of hits.${
         zone.hits >= MIN_N && zone.buckets[peak] * 2 >= zone.hits ? ` ${zone.buckets[peak]} of those ${zone.hits} came ${TIME_BUCKETS[peak]} into the round.` : ''}`,
-      rounds: zone.refs,
+      rounds: zone.refs, history: hitHistory((h) => h.zone === zone.zone),
     })
   }
   // When the team as a whole shoots, which is the larger sample behind the example "80% between 0-20s".
@@ -322,7 +363,7 @@ function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selec
     const peak = op.buckets.indexOf(Math.max(...op.buckets))
     const tally = { k: op.buckets[peak], n: total }
     if (tally.k / tally.n >= 0.4) out.push({
-      id: 'op-time', topic: 'operator', tally, unit: 'Operator hits', rounds: [],
+      id: 'op-time', topic: 'operator', tally, unit: 'Operator hits', rounds: [], history: hitHistory((h) => bucketOf(h.t) === peak),
       text: `${percent(tally)} of their Operator hits come ${TIME_BUCKETS[peak]} into the round; ${op.buckets.map((n, i) => `${TIME_BUCKETS[i]}: ${n}`).filter((_, i) => i !== peak).join(', ')}.`,
     })
   }
@@ -331,6 +372,7 @@ function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selec
     const lead = op.forward.k * 2 >= op.forward.n ? op.forward : passive
     out.push({
       id: 'op-depth', topic: 'operator', tally: lead, unit: 'defensive Operator hits', rounds: [],
+      history: hitHistory((h) => h.forward === (lead === op.forward)),
       text: lead === op.forward
         ? `Aggressive Operator: ${percent(lead)} of defensive hits come from the attacker half of ${title(map)}.`
         : `Passive Operator: ${percent(lead)} of defensive hits come from their own half of ${title(map)}.`,
@@ -339,7 +381,7 @@ function operatorInsights(op: OperatorBrief, map: string, side: BriefSide, selec
   return out
 }
 
-function utilityInsights(utility: UtilityBrief[]): Insight[] {
+function utilityInsights(utility: UtilityBrief[], histories: Map<string, History>): Insight[] {
   return utility
     .filter((u) => u.category === 'placeable' && u.agentRounds >= MIN_N && u.zones.length > 0)
     .map((u) => ({ u, z: u.zones[0] }))
@@ -349,30 +391,32 @@ function utilityInsights(utility: UtilityBrief[]): Insight[] {
     .map(({ u, z }) => {
       const tally = { k: z.rounds, n: u.agentRounds }
       return {
-        id: `util-${u.agent}-${u.ability}`, topic: 'utility' as const, tally, unit: `rounds with ${title(u.agent)}`,
+        id: utilityId(u), topic: 'utility' as const, tally, unit: `rounds with ${title(u.agent)}`,
         text: `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone} in ${percent(tally)} of rounds they play ${title(u.agent)}.`,
-        rounds: z.refs,
+        rounds: z.refs, history: histories.get(utilityId(u))!,
       }
     })
 }
 
-function siteInsights(sites: Brief['sites'], side: BriefSide, plants: { series: string; game: string; round: number; site: string; side: string }[], refs: Refs): Insight[] {
+function siteInsights(sites: Brief['sites'], side: BriefSide, plants: { series: string; game: string; round: number; site: string; side: string }[], refs: Refs, track: Track): Insight[] {
   const total = sites.reduce((n, s) => n + s.plants, 0)
   if (total < MIN_N) return []
   const top = sites[0]
   const tally = { k: top.plants, n: total }
+  const here = plants.filter((p) => p.side === side)
   return [{
     id: 'site', topic: 'sites', tally, unit: 'plants',
     text: side === 'attacker'
       ? `When they plant, it is ${top.site} ${percent(tally)} of the time; they win ${top.won} of those ${top.plants} rounds.`
       : `Opponents plant ${top.site} most (${percent(tally)}); this team still wins ${top.won} of those ${top.plants} rounds.`,
-    rounds: refs(plants.filter((p) => p.side === side && p.site === top.site)),
+    rounds: refs(here.filter((p) => p.site === top.site)),
+    history: track(here.filter((p) => p.site === top.site).map(key), here.map(key)),
   }]
 }
 
 // After a lost pistol the next round is a decision, not a consequence, so it is counted over every
 // map to reach a usable sample.
-function economyInsights(all: RoundRow[], refs: Refs): Insight[] {
+function economyInsights(all: RoundRow[], refs: Refs, track: Track): Insight[] {
   const byKey = new Map(all.map((r) => [key(r), r]))
   const second = all.filter((r) => r.round === 2 || r.round === 14)
     .filter((r) => byKey.get(key({ ...r, round: r.round - 1 }))?.won === 0)
@@ -385,13 +429,13 @@ function economyInsights(all: RoundRow[], refs: Refs): Insight[] {
   return [{
     id: 'after-pistol', topic: 'economy', tally, unit: 'lost pistols, all maps',
     text: `After losing a pistol they ${verb} ${percent(tally)} of the time and win ${rows.filter((r) => r.won).length} of those ${rows.length} rounds.`,
-    rounds: refs(rows),
+    rounds: refs(rows), history: track(rows.map(key), second.map(key)),
   }]
 }
 
 // Suggested responses. Each one restates an observed number; the action is a suggestion for the
 // coach, not an outcome the data proves.
-function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites'], side: BriefSide): Answer[] {
+function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites'], side: BriefSide, history: AnswerHistory): Answer[] {
   const out: Answer[] = []
   const { winHolderDiedEarly: early, winOtherwise: rest } = op
   if (early.n >= MIN_N && rest.n >= MIN_N && rest.k / rest.n - early.k / early.n >= MIN_GAP) {
@@ -411,26 +455,34 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
     })
   }
   const total = op.buckets.reduce((a, b) => a + b, 0)
+  const opening = { ...history.openingHits, unit: 'Operator hits' }
   if (total >= MIN_N) {
     const share = op.buckets[0] / total
     const zone = op.zones[0]
     if (share >= 0.4) out.push({
       id: 'op-early', n: total, text: `Smoke or flash ${zone.zone} before the first peek, or wait out the opening 20 seconds.`,
-      evidence: `${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds; ${zone.zone} is the most common spot (${zone.hits}).`,
+      evidence: `${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds; ${zone.zone} is the most common spot (${zone.hits}).`, history: opening,
     })
     else if (share <= 0.2) out.push({
       id: 'op-late', n: total, text: 'Take space early; expect the Operator to matter later in the round.',
-      evidence: `Only ${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds.`,
+      evidence: `Only ${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds.`, history: opening,
     })
   }
-  // The strongest placeable habit of each agent, at most two agents.
+  // The strongest placeable habit of each agent, at most two agents, current ones first. What to do
+  // depends on the side: on defense a device guards a site Cloud9 wants to enter, on attack it
+  // watches a route Cloud9 could flank through. With both sides mixed the spot says neither, and a
+  // device set up from spawn does not tell where it ended up.
   const traps = new Map<string, UtilityBrief>()
-  for (const u of utility.filter((x) => x.category === 'placeable' && x.agentRounds >= MIN_N && x.zones.length > 0)
-    .sort((a, b) => b.zones[0].rounds / b.agentRounds - a.zones[0].rounds / a.agentRounds))
+  const absent = (u: UtilityBrief) => Number(history.utility.get(utilityId(u))!.trend === 'absent')
+  for (const u of utility.filter((x) => side !== 'all' && x.category === 'placeable' && x.agentRounds >= MIN_N && x.zones.length > 0 && !/spawn/i.test(x.zones[0].zone))
+    .sort((a, b) => absent(a) - absent(b) || b.zones[0].rounds / b.agentRounds - a.zones[0].rounds / a.agentRounds))
     if (u.zones[0].rounds / u.agentRounds >= 0.4 && !traps.has(u.agent) && traps.size < 2) traps.set(u.agent, u)
   for (const u of traps.values()) out.push({
     id: `clear-${u.agent}`, n: u.agentRounds,
-    text: `When they show ${title(u.agent)}, plan a utility clear for ${u.zones[0].zone} or start the round elsewhere.`,
+    text: side === 'attacker'
+      ? `Check for ${title(u.agent)}'s ${title(u.ability)} around ${u.zones[0].zone} before flanking through there.`
+      : `When they show ${title(u.agent)}, plan a utility clear for ${u.zones[0].zone} or start the round elsewhere.`,
+    history: { ...history.utility.get(utilityId(u))!, unit: `rounds with ${title(u.agent)}` },
     evidence: `${title(u.ability)} is cast from ${u.zones[0].zone} in ${u.zones[0].rounds} of ${u.agentRounds} rounds with ${title(u.agent)}.`,
   })
   const [full, cheap] = [['Full'], ['Eco', 'Force', 'Half']].map((names) => op.byBuy.filter((b) => names.includes(b.buy))
@@ -439,6 +491,7 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
     id: 'op-buy', n: full.n + cheap.n,
     text: 'Save anti-Operator smokes and flashes for their full buys; take duels more freely when they are short on credits.',
     evidence: `They hold an Operator in ${full.k}/${full.n} (${percent(full)}) full-buy rounds and ${cheap.k}/${cheap.n} (${percent(cheap)}) eco, force and half-buy rounds.`,
+    history: { ...history.fullBuyOperator, unit: 'full-buy rounds' },
   })
   if (side === 'defender') {
     const weak = sites.filter((s) => s.plants >= MIN_N).sort((a, b) => a.won / a.plants - b.won / b.plants)

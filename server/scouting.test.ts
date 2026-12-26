@@ -94,6 +94,54 @@ test('every insight has evidence, and thin samples produce none', () => {
   } finally { db.close() }
 })
 
+test('trap advice fits the side the opponent plays, and never points at a spawn', () => {
+  const db = fixture()
+  try {
+    const advice = (side: 'attacker' | 'defender' | 'all') => matchBrief(db, 'a', 'lotus', side).answers.find((a) => a.id === 'clear-cypher')?.text
+    assert.match(advice('defender')!, /plan a utility clear for A Main/)
+    assert.equal(advice('all'), undefined)
+    db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
+    assert.match(advice('attacker')!, /Check for Cypher's Trapwire around A Main before flanking/)
+    db.exec("UPDATE casts SET zone = 'Attacker Side Spawn'")
+    assert.equal(advice('attacker'), undefined)
+  } finally { db.close() }
+})
+
+test('habits report when they were last seen and what the last 90 days show', () => {
+  const db = fixture()
+  try {
+    const history = (id: string, since = '') => matchBrief(db, 'a', 'lotus', 'defender', false, since).insights.find((i) => i.id === id)!.history
+    assert.deepEqual(history('util-cypher-trapwire'), { lastSeen: '2026-02-01', recent: { k: 9, n: 12 }, trend: null })
+
+    // A newer game in which Cypher is not played and nobody holds an Operator.
+    db.exec("INSERT INTO series_info VALUES ('s3', 'New event', '2026-08-01', 0)")
+    for (let n = 1; n <= 12; n++) {
+      db.prepare("INSERT INTO rounds VALUES ('s3','g',?,'a','lotus','defender'), ('s3','g',?,'b','lotus','attacker')").run(n, n)
+      db.prepare("INSERT INTO team_rounds VALUES ('s3','g',?,'a',1,20000,1000,22000,5,3), ('s3','g',?,'b',0,20000,1000,22000,5,3)").run(n, n)
+      db.prepare("INSERT INTO loadouts VALUES ('s3','g',?,'a','P3','sova',NULL,'classic',NULL,0,0,0)").run(n)
+    }
+    assert.deepEqual(history('util-cypher-trapwire'), { lastSeen: '2026-02-01', recent: { k: 0, n: 0 }, trend: 'absent' })
+    assert.deepEqual(history('op-presence'), { lastSeen: '2026-02-01', recent: { k: 0, n: 11 }, trend: 'changed' })
+
+    // When the newest matches belong to other teams there is nothing recent to compare with.
+    db.exec("INSERT INTO series_info VALUES ('s4', 'Other teams', '2027-06-01', 0)")
+    assert.deepEqual(history('op-presence'), { lastSeen: '2026-02-01', recent: null, trend: null })
+    assert.equal(matchBrief(db, 'a', 'lotus', 'defender').sample.recentRounds, 0)
+  } finally { db.close() }
+})
+
+test('1 Hz rounds fill in only when full-rate rounds are too few', () => {
+  const db = fixture()
+  try {
+    assert.equal(matchBrief(db, 'a', 'lotus', 'defender').sample.includesLowRate, false)
+    db.exec("UPDATE series_info SET low_rate = 1")
+    const auto = matchBrief(db, 'a', 'lotus', 'defender')
+    assert.deepEqual([auto.sample.includesLowRate, auto.sample.positionRounds], [true, 16])
+    assert.ok(auto.utility.length > 0)
+    assert.equal(matchBrief(db, 'a', 'lotus', 'defender', false).sample.positionRounds, 0)
+  } finally { db.close() }
+})
+
 test('contract views are computed with n and low-sample flags', () => {
   const db = fixture()
   try {

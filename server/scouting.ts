@@ -66,7 +66,7 @@ scouting.get('/api/scouting/brief', (c) => {
   const since = c.req.query('since') ?? ''
   if (!team || !map || !sides.includes(side as BriefSide) || !/^(\d{4}-\d{2}-\d{2})?$/.test(since))
     return c.json({ error: 'team, map, a valid side and an optional YYYY-MM-DD since are required' }, 400)
-  const lowRate = c.req.query('lowRate') === '1'
+  const lowRate = ({ 0: false, 1: true } as Record<string, boolean>)[c.req.query('lowRate') ?? ''] ?? 'auto'
   const db = openScoutingDb()
   if (!db) return c.json(NO_DATA, 503)
   try {

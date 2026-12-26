@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Brief, BriefSide, Insight, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
+import type { Brief, BriefSide, History, Insight, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
 import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
 import { useFetch } from '../../hooks/useFetch'
@@ -60,10 +60,12 @@ function BriefPage({ options }: { options: Options }) {
   const [pick, setPick] = useState(() => defaultPick(options))
   const [side, setSide] = useState<BriefSide>('defender')
   const [period, setPeriod] = useState<Period>('all')
-  const [lowRate, setLowRate] = useState(false)
+  // Null lets the server decide: 1 Hz rounds fill in only where full-rate ones are too few.
+  const [lowRate, setLowRate] = useState<boolean | null>(null)
   const maps = options.coverage.filter((c) => c.team === pick.team)
   const team = options.teams.find((t) => t.id === pick.team)!
-  const pickTeam = (id: string) => setPick({ team: id, map: options.coverage.find((c) => c.team === id)!.map })
+  const choose = (next: typeof pick) => { setPick(next); setLowRate(null) }
+  const pickTeam = (id: string) => choose({ team: id, map: options.coverage.find((c) => c.team === id)!.map })
   const own = options.teams.filter((t) => t.cloud9)
   const met = options.teams.filter((t) => !t.cloud9 && t.metCloud9).sort((a, b) => b.metCloud9!.localeCompare(a.metCloud9!))
   const others = options.teams.filter((t) => !t.cloud9 && !t.metCloud9)
@@ -72,10 +74,10 @@ function BriefPage({ options }: { options: Options }) {
   )
   const since = period === '2026' ? '2026-01-01' : period === 'last90' && options.latestMatchDate ? options.last90Since : null
   const periodUnavailable = period === 'last90' && (!options.latestMatchDate || !since)
-  const params = new URLSearchParams({ team: pick.team, map: pick.map, side, lowRate: lowRate ? '1' : '0' })
+  const params = new URLSearchParams({ team: pick.team, map: pick.map, side })
+  if (lowRate !== null) params.set('lowRate', lowRate ? '1' : '0')
   if (since) params.set('since', since)
   const query = params.toString()
-  const hasLowRate = (maps.find((m) => m.map === pick.map)?.lowRate ?? 0) > 0
 
   return (
     <div className="analysis brief">
@@ -90,7 +92,7 @@ function BriefPage({ options }: { options: Options }) {
         </label>
         <div className="scout-field">
           <span>Side they play</span>
-          <Chips items={SIDES} value={side} onChange={setSide} labelOf={(s) => SIDE_LABEL[s]} />
+          <Chips items={SIDES} value={side} onChange={(s) => { setSide(s); setLowRate(null) }} labelOf={(s) => SIDE_LABEL[s]} />
         </div>
         <div className="scout-field">
           <span>Period</span>
@@ -99,15 +101,9 @@ function BriefPage({ options }: { options: Options }) {
         <button className="chip print-button" onClick={() => window.print()}>Print / save PDF</button>
         <div className="scout-field map-field">
           <span>Map (rounds)</span>
-          <Chips items={maps.map((m) => m.map)} value={pick.map} onChange={(map) => setPick({ ...pick, map })}
+          <Chips items={maps.map((m) => m.map)} value={pick.map} onChange={(map) => choose({ ...pick, map })}
             labelOf={(m) => `${mapName(m)} · ${maps.find((x) => x.map === m)!.rounds}`} />
         </div>
-        {hasLowRate && (
-          <label className="toggle">
-            <input type="checkbox" checked={lowRate} onChange={(e) => setLowRate(e.target.checked)} />
-            Include 1 Hz series in positions (up to 1 s old)
-          </label>
-        )}
       </div>
       <p className="hint">
         Team and map round counts show all-date coverage. {options.last90Since && options.latestMatchDate
@@ -116,12 +112,12 @@ function BriefPage({ options }: { options: Options }) {
       </p>
       {periodUnavailable
         ? <p className="status">Last 90 days is unavailable because no usable newest match date is available. Choose All dates or 2026 only.</p>
-        : <BriefBody key={query} query={query} self={Boolean(team.cloud9)} period={period} />}
+        : <BriefBody key={query} query={query} self={Boolean(team.cloud9)} period={period} onLowRate={setLowRate} />}
     </div>
   )
 }
 
-function BriefBody({ query, self, period }: { query: string; self: boolean; period: Period }) {
+function BriefBody({ query, self, period, onLowRate }: { query: string; self: boolean; period: Period; onLowRate: (include: boolean) => void }) {
   const fetcher = useMemo(() => (signal: AbortSignal) => fetchApiJson<Brief>(`/api/scouting/brief?${query}`, signal), [query])
   const state = useFetch(`brief:${query}`, fetcher)
   if (state.status === 'loading') return <Loading />
@@ -140,9 +136,20 @@ function BriefBody({ query, self, period }: { query: string; self: boolean; peri
           <span className="n-pill">n = {sample.rounds} rounds</span> {sample.matches} maps played · {sample.from} to {sample.to} · won {sample.won} of {sample.rounds}
           {sample.rounds < LOW_SAMPLE && <LowTag />}
         </p>
-        {sample.lowRateRounds > 0 && !sample.includesLowRate && (
-          <p className="hint">{sample.lowRateRounds} rounds come from 1 Hz feeds. They count for possession and economy, but not for positions or timing.</p>
+        {period !== 'last90' && sample.recentRounds === 0 && (
+          <p className="hint">No rounds here in the last 90 days of data. The newest is from {sample.to}, so check that the roster is still the same.</p>
         )}
+        {sample.lowRateRounds > 0 && <>
+          <p className="hint">
+            {sample.lowRateRounds} of {sample.rounds} rounds come from feeds sampled once per second. {sample.includesLowRate
+              ? 'They are included, so a position can be up to 1 second old.'
+              : 'They count for possession and economy, but not for positions or timing.'}
+          </p>
+          <label className="toggle no-print">
+            <input type="checkbox" checked={sample.includesLowRate} onChange={(e) => onLowRate(e.target.checked)} />
+            Use them for positions and timing
+          </label>
+        </>}
       </header>
 
       <section>
@@ -157,7 +164,7 @@ function BriefBody({ query, self, period }: { query: string; self: boolean; peri
           <h4 className="brief-title">{self ? 'What to vary' : 'How Cloud9 could respond'} <small>Suggestions for the coach. The evidence is observed; the outcome is not guaranteed.</small></h4>
           <ol>
             {brief.answers.map((a) => (
-              <li key={a.id}><b>{self ? `Expect opponents to: ${a.text.charAt(0).toLowerCase()}${a.text.slice(1)}` : a.text}</b><p>{a.evidence} <span className="n-pill">n = {a.n}</span></p></li>
+              <li key={a.id}><b>{self ? `Expect opponents to: ${a.text.charAt(0).toLowerCase()}${a.text.slice(1)}` : a.text}</b><p>{a.evidence} <span className="n-pill">n = {a.n}</span></p>{a.history && <Recency history={a.history} unit={a.history.unit} />}</li>
             ))}
           </ol>
         </section>
@@ -188,8 +195,22 @@ function InsightCard({ insight }: { insight: Insight }) {
     <li className={`insight ${insight.topic}`}>
       <div className="insight-figure"><b>{share(tally)}</b><span>{tally.k}/{tally.n} {insight.unit}</span></div>
       <p>{insight.text}</p>
+      <Recency history={insight.history} unit={insight.unit} />
       <Rounds refs={insight.rounds} total={tally.k} />
     </li>
+  )
+}
+
+// All dates mixes rosters and patches, so each habit says when it was last seen and whether the last
+// 90 days still show it.
+function Recency({ history: { lastSeen, recent, trend }, unit }: { history: History; unit: string }) {
+  if (!lastSeen) return null
+  return (
+    <div className="recency">
+      {trend === 'changed' && recent && <b>Changed: {share(recent)} in the last 90 days ({recent.k}/{recent.n})</b>}
+      {trend === 'absent' && <b>No {unit.split(',')[0]} in the last 90 days</b>}
+      <span>Last seen {lastSeen}</span>
+    </div>
   )
 }
 
