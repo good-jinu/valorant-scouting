@@ -16,7 +16,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getRequestListener } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import { api } from './app.ts'
 import { BUNDLE_FILE, loadBundleFromDisk } from './import.ts'
 
@@ -40,8 +40,13 @@ const apiListener = getRequestListener(root.fetch)
 let vite: import('vite').ViteDevServer | undefined
 
 if (!dev) {
-  root.use('/*', serveStatic({ root: DIST }))
-  root.get('*', serveStatic({ path: path.join(DIST, 'index.html') }))
+  // Built assets have a content hash in their name, so they never change. Everything else, index.html
+  // above all, is checked on every visit; otherwise browsers keep showing the previous deployment.
+  const onFound = (file: string, c: Context) => {
+    c.header('Cache-Control', file.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache')
+  }
+  root.use('/*', serveStatic({ root: DIST, onFound }))
+  root.get('*', serveStatic({ path: path.join(DIST, 'index.html'), onFound }))
 }
 
 const server = http.createServer((req, res) => {
