@@ -14,7 +14,7 @@ Pick the next opponent and get a one-page **Match brief**: what they repeat on a
 - **Self-scouting.** Choose Cloud9 or Cloud9 GC to see what opponents can read about us.
 - **Print / save PDF** for the match folder.
 
-Positions show where a player stood, not where an ability landed. Operator kills and hits use the weapon recorded in the GRID feed. Rounds the feed cannot confirm are left out. The [methodology](docs/methodology.md) explains how each number is counted and checked, and its limitations.
+Positions show where a player stood, not where an ability landed. Operator kills and hits use the weapon recorded in the GRID feed. Rounds the feed cannot confirm are left out.
 
 ## Getting started with JetBrains WebStorm
 
