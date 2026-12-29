@@ -4,7 +4,7 @@ import Database from 'better-sqlite3'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { buyType, matchBrief } from './brief.ts'
+import { buyType, matchBrief, withBuyType } from './brief.ts'
 import { scouting, scoutingOptions } from './scouting.ts'
 import { scoutingViews } from './views.ts'
 
@@ -17,7 +17,7 @@ function fixture(filename = ':memory:') {
     CREATE TABLE casts(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, ability TEXT, x REAL, y REAL, zone TEXT);
     CREATE TABLE series_info(series TEXT, event TEXT, date TEXT, low_rate INTEGER);
     CREATE TABLE spawns(map TEXT, ax REAL, ay REAL, dx REAL, dy REAL);
-    CREATE TABLE team_rounds(series TEXT, game TEXT, round INTEGER, team TEXT, won INTEGER, start_money INTEGER, end_money INTEGER, loadout INTEGER, util_uses INTEGER, util_pre_plant INTEGER);
+    CREATE TABLE team_rounds(series TEXT, game TEXT, round INTEGER, team TEXT, won INTEGER, start_money INTEGER, end_money INTEGER, loadout INTEGER, util_uses INTEGER, util_pre_plant INTEGER, full_kits INTEGER, armed INTEGER, banks TEXT);
     CREATE TABLE loadouts(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, primary_weapon TEXT, sidearm TEXT, shield TEXT, has_op INTEGER, carried_op INTEGER, died INTEGER);
     CREATE TABLE kills(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, weapon TEXT, t REAL, x REAL, y REAL, zone TEXT, victim_team TEXT, victim TEXT, victim_agent TEXT, victim_had_op INTEGER, vx REAL, vy REAL, victim_zone TEXT);
     CREATE TABLE op_hits(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT, t REAL, x REAL, y REAL, zone TEXT);
@@ -32,8 +32,8 @@ function fixture(filename = ':memory:') {
     run('rounds', s, 'g', n, 'a', 'lotus', 'defender')
     run('rounds', s, 'g', n, 'b', 'lotus', 'attacker')
     const won = Number(n % 2 === 0)
-    run('team_rounds', s, 'g', n, 'a', won, 20_000, 1_000, n === 1 ? 4_000 : 22_000, 5, 3)
-    run('team_rounds', s, 'g', n, 'b', 1 - won, 20_000, 1_000, 22_000, 5, 3)
+    run('team_rounds', s, 'g', n, 'a', won, 20_000, 1_000, n === 1 ? 4_000 : 22_000, 5, 3, 5, 5, '[0,0,0,0,0]')
+    run('team_rounds', s, 'g', n, 'b', 1 - won, 20_000, 1_000, 22_000, 5, 3, 5, 5, '[0,0,0,0,0]')
     // P1 holds the Operator from round 2; P2 takes over in round 12.
     run('loadouts', s, 'g', n, 'a', 'P1', 'cypher', 'operator', 'ghost', 'heavyshield', Number(n > 1 && n < 12), 0, Number(n === 3))
     run('loadouts', s, 'g', n, 'a', 'P2', 'jett', null, 'classic', 'lightshield', Number(n === 12), 0, 0)
@@ -120,7 +120,7 @@ test('Operator advice is tied to full buys and offers another site only on defen
       WITH RECURSIVE n(i) AS (SELECT 13 UNION ALL SELECT i + 1 FROM n WHERE i < 24)
       INSERT INTO rounds SELECT 's1', 'g', i, t.id, 'lotus', CASE t.id WHEN 'a' THEN 'defender' ELSE 'attacker' END FROM n, teams t;
       WITH RECURSIVE n(i) AS (SELECT 13 UNION ALL SELECT i + 1 FROM n WHERE i < 24)
-      INSERT INTO team_rounds SELECT 's1', 'g', i, t.id, 0, 9000, 8000, 1000, 0, 0 FROM n, teams t;
+      INSERT INTO team_rounds SELECT 's1', 'g', i, t.id, 0, 9000, 8000, 1000, 0, 0, 0, 0, '[0,0,0,0,0]' FROM n, teams t;
     `)
     assert.match(advice('defender')!.text, /spend utility on the Operator: .* Or attack the site it is not on\.$/)
     db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
@@ -138,7 +138,7 @@ test('habits report when they were last seen and what the last 90 days show', ()
     db.exec("INSERT INTO series_info VALUES ('s3', 'New event', '2026-08-01', 0)")
     for (let n = 1; n <= 12; n++) {
       db.prepare("INSERT INTO rounds VALUES ('s3','g',?,'a','lotus','defender'), ('s3','g',?,'b','lotus','attacker')").run(n, n)
-      db.prepare("INSERT INTO team_rounds VALUES ('s3','g',?,'a',1,20000,1000,22000,5,3), ('s3','g',?,'b',0,20000,1000,22000,5,3)").run(n, n)
+      db.prepare("INSERT INTO team_rounds VALUES ('s3','g',?,'a',1,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]'), ('s3','g',?,'b',0,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]')").run(n, n)
       db.prepare("INSERT INTO loadouts VALUES ('s3','g',?,'a','P3','sova',NULL,'classic',NULL,0,0,0)").run(n)
     }
     assert.deepEqual(history('util-cypher-trapwire'), { lastSeen: '2026-02-01', recent: { k: 0, n: 0 }, trend: 'absent' })
@@ -170,7 +170,7 @@ test('contract views are computed with n and low-sample flags', () => {
     assert.equal(scoutingViews(db).operator.rows.length, 0)
     for (let n = 13; n <= 17; n++) {
       db.prepare("INSERT INTO rounds VALUES ('s1','g',?,'a','lotus','defender')").run(n)
-      db.prepare("INSERT INTO team_rounds VALUES ('s1','g',?,'a',1,20000,1000,3000,5,3)").run(n)
+      db.prepare("INSERT INTO team_rounds VALUES ('s1','g',?,'a',1,20000,1000,3000,5,3,0,0,'[0,0,0,0,0]')").run(n)
     }
     const { operator, econ_scouting } = scoutingViews(db)
     const full = operator.rows.find((r) => r.buy_type === 'full')!
@@ -189,7 +189,7 @@ test('retention follows the next buy phase, pistol spend is per player, unknown 
     db.exec("INSERT INTO teams VALUES ('d', 'Delta')")
     for (let n = 1; n <= 25; n++) {
       db.prepare("INSERT INTO rounds VALUES ('s1','h',?,'d','bind','attacker')").run(n)
-      db.prepare("INSERT INTO team_rounds VALUES ('s1','h',?,'d',?,20000,1000,22000,5,3)").run(n, Number(n === 1))
+      db.prepare("INSERT INTO team_rounds VALUES ('s1','h',?,'d',?,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]')").run(n, Number(n === 1))
       // The holder dies every round; a teammate brings the Operator into rounds 5, 13 and 25.
       db.prepare("INSERT INTO loadouts VALUES ('s1','h',?,'d','P1','jett','operator','sheriff','lightshield',?,0,1)").run(n, Number([2, 4, 6, 12, 24].includes(n)))
       db.prepare("INSERT INTO loadouts VALUES ('s1','h',?,'d','P2','sova',NULL,'classic',NULL,0,?,0)").run(n, Number([5, 13, 25].includes(n)))
@@ -210,12 +210,28 @@ test('retention follows the next buy phase, pistol spend is per player, unknown 
   } finally { db.close() }
 })
 
-test('buy types follow the analysis project rules', () => {
-  const buy = (round: number, loadout: number, end_money: number, wonPistol?: boolean) => buyType({ round, loadout, end_money }, wonPistol)
-  assert.deepEqual([buy(13, 9e4, 0), buy(25, 9e4, 0), buy(3, 4999, 0), buy(3, 20_000, 0), buy(3, 9000, 2499), buy(3, 9000, 2500)],
-    ['Pistol', 'Overtime', 'Eco', 'Full', 'Force', 'Half'])
-  // The round after a pistol depends on who won it; without that round it cannot be labeled.
-  assert.deepEqual([buy(2, 9000, 0, true), buy(14, 9000, 0, false), buy(2, 9000, 0)], ['Bonus', 'Force', 'Unknown'])
+test('buy types come from what five players hold, then from the next full buy', () => {
+  const buy = (round: number, full_kits: number, armed: number, bank: number, losses = 0, wonPistol?: boolean) =>
+    buyType({ round, full_kits, armed, banks: JSON.stringify(Array(5).fill(bank)) }, losses, wonPistol)
+  assert.deepEqual([buy(13, 5, 5, 0), buy(25, 5, 5, 0), buy(2, 0, 5, 0, 1), buy(2, 0, 5, 0, 0, true), buy(2, 0, 5, 0, 1, false)],
+    ['Pistol', 'Overtime', 'Unknown', 'Bonus', 'Force'])
+  assert.deepEqual([buy(3, 4, 5, 0), buy(3, 3, 5, 0), buy(3, 0, 3, 0), buy(3, 0, 2, 0)], ['Full', 'Force', 'Force', 'Eco'])
+  // 1,900 + 2,000 pays for the next full kit; a longer losing streak needs less in the bank.
+  assert.deepEqual([buy(3, 0, 5, 1_999), buy(3, 0, 5, 2_000), buy(3, 0, 5, 1_500, 1), buy(3, 0, 5, 1_000, 2), buy(12, 0, 5, 9_000)],
+    ['Force', 'Half', 'Half', 'Half', 'Force'])
+  // Four players who can rebuy are enough, three are not.
+  assert.equal(buyType({ round: 3, full_kits: 0, armed: 5, banks: '[0,2000,2000,2000,2000]' }, 0), 'Half')
+  assert.equal(buyType({ round: 3, full_kits: 0, armed: 5, banks: '[0,0,2000,2000,2000]' }, 0), 'Force')
+  assert.equal(buyType({ round: 3, full_kits: null, armed: null, banks: null }, 0), 'Unknown')
+})
+
+test('the loss streak behind Half and Force restarts at the half', () => {
+  const rows = Array.from({ length: 16 }, (_, i) => ({ series: 's', game: 'g', team: 'a', round: i + 1, won: 0, full_kits: 0, armed: 5, banks: '[1500,1500,1500,1500,1500]' }))
+  const typed = withBuyType(rows)
+  assert.deepEqual([typed[1].buy, typed[10].buy, typed[11].buy, typed[13].buy], ['Half', 'Half', 'Force', 'Half'])
+  // A win resets the income to 1,900, so 1,500 in the bank no longer reaches 3,900.
+  rows[4].won = 1
+  assert.deepEqual([withBuyType(rows)[5].buy, withBuyType(rows)[6].buy], ['Force', 'Half'])
 })
 
 test('options flag Cloud9 teams and the opponents they met', () => {
@@ -256,8 +272,8 @@ test('options and brief routes use the global inclusive cutoff and return empty 
         INSERT INTO teams VALUES ('c', 'Charlie'), ('d', 'Delta');
         INSERT INTO rounds VALUES ('s3', 'g', 1, 'c', 'lotus', 'defender'), ('s3', 'g', 1, 'd', 'lotus', 'attacker');
         INSERT INTO team_rounds VALUES
-          ('s3', 'g', 1, 'c', 1, 20000, 1000, 22000, 5, 3),
-          ('s3', 'g', 1, 'd', 0, 20000, 1000, 22000, 5, 3);`)
+          ('s3', 'g', 1, 'c', 1, 20000, 1000, 22000, 5, 3, 5, 5, '[0,0,0,0,0]'),
+          ('s3', 'g', 1, 'd', 0, 20000, 1000, 22000, 5, 3, 5, 5, '[0,0,0,0,0]');`)
     } finally { db.close() }
 
     process.env.SCOUTING_DB_PATH = filename

@@ -338,7 +338,7 @@ function RoundsSection({ brief }: { brief: Brief }) {
   const planter = brief.side === 'defender' ? 'Opponent plants' : 'Plants'
   return (
     <div className="card-grid">
-      <Card title="Results by buy" note="Buy type from team loadout value and credits left when the buy phase ends.">
+      <Card title="Results by buy" note="Buy type from the weapons and shields the five players hold and the credits they keep for the next round.">
         <TallyTable head="Buy" rows={brief.economy.map((e) => ({ name: e.buy, tally: { k: e.won, n: e.rounds } }))} />
       </Card>
       <Card title="Spike sites" note={brief.side === 'defender' ? 'How the team holds after a plant on each site.' : 'Where they plant and what they convert.'}>

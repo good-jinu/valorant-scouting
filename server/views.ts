@@ -23,6 +23,7 @@ interface Row {
   series: string; game: string; round: number; team: string; name: string; map: string; side: string; low: number; date: string
   won: number; start_money: number | null; end_money: number | null; loadout: number | null; uses: number; pre: number
   plant_t: number | null; site: string | null; buy: string
+  full_kits: number | null; armed: number | null; banks: string | null
 }
 type Group = { team: string; map: string; side: 'attack' | 'defense'; rows: Row[] }
 
@@ -47,7 +48,7 @@ const rates = (seen: string[], keys: readonly string[]) =>
 export function scoutingViews(db: Database.Database) {
   const rows: Row[] = withBuyType(db.prepare(`
     SELECT r.series, r.game, r.round, r.team, t.name, r.map, r.side, s.low_rate AS low, s.date, tr.won, tr.start_money,
-      tr.end_money, tr.loadout, tr.util_uses AS uses, tr.util_pre_plant AS pre, p.t AS plant_t, p.site
+      tr.end_money, tr.loadout, tr.full_kits, tr.armed, tr.banks, tr.util_uses AS uses, tr.util_pre_plant AS pre, p.t AS plant_t, p.site
     FROM rounds r JOIN team_rounds tr USING (series, game, round, team) JOIN series_info s USING (series)
     JOIN teams t ON t.id = r.team
     LEFT JOIN (SELECT series, game, round, MIN(t) AS t, site FROM plants GROUP BY series, game, round) p USING (series, game, round)

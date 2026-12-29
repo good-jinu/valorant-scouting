@@ -1,6 +1,6 @@
 import unittest
 
-from details import extract_details, is_low_rate, plant_site, shield_of, zone_name
+from details import extract_details, full_kit, is_armed, is_low_rate, plant_site, shield_of, zone_name
 
 POINTS = [('A', 'Site', 0, 0), ('A', 'Main', 100, 0), ('B', 'Site', 1000, 0)]
 
@@ -76,6 +76,23 @@ class DetailsTest(unittest.TestCase):
     def test_shield_falls_back_to_armor_points(self):
         shields = [shield_of({'currentArmor': a}, ids) for a, ids in ((50, []), (25, []), (0, []), (25, ['regenshield']))]
         self.assertEqual(shields, ['heavyshield', 'lightshield', None, 'regenshield'])
+
+    def test_buy_state_needs_all_five_players(self):
+        five = [{**player(f'p{i}', 'vandal', 'heavyshield' if i < 4 else 'lightshield'), 'money': i * 100} for i in range(5)]
+        full = {'games': [{'id': 'g-1', 'teams': [{'id': 'a', 'money': 1000, 'loadoutValue': 22000, 'players': five}]}]}
+        roster = {(1, 'g-1', p['id']): {'player_name': p['id'], 'character_name': 'jett'} for p in five}
+        run = lambda known: extract_details(
+            [self.opening()[0], event('round-ended-freezetime', 10, seriesState=full), event('team-won-round', 30, {'id': 'a'})],
+            's', {(1, 'g-1'): 'split'}, known, {('g', 1)}, {'split': POINTS})['team_rounds'][0][-3:]
+        self.assertEqual(run(roster), (4, 5, '[0, 100, 200, 300, 400]'))
+        self.assertEqual(run(dict(list(roster.items())[:4])), (None, None, None))
+
+    def test_full_kit_and_armed(self):
+        self.assertTrue(full_kit(['classic', 'operator'], 'regenshield'))
+        self.assertFalse(full_kit(['vandal'], 'lightshield'))
+        self.assertFalse(full_kit(['guardian'], 'heavyshield'))
+        self.assertEqual([is_armed(*a) for a in ((['stinger'], None), (['sheriff'], 'lightshield'), (['sheriff'], None), (['classic'], 'heavyshield'))],
+                         [True, True, False, False])
 
     def test_zones_and_low_rate(self):
         self.assertEqual(zone_name(POINTS, {'x': 80, 'y': 0}), 'A Main')

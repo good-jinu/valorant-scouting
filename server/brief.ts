@@ -35,6 +35,7 @@ const CATEGORY_ORDER: UtilityCategory[] = ['placeable', 'recon', 'smoke', 'stall
 interface RoundRow {
   series: string; game: string; round: number; team: string; map: string; side: 'attacker' | 'defender'; buy: BuyType
   won: number; start_money: number | null; end_money: number | null; loadout: number | null
+  full_kits: number | null; armed: number | null; banks: string | null
   date: string; event: string; low_rate: number; opponent: string
 }
 interface LoadoutRow { series: string; game: string; round: number; map: string; player: string; agent: string; has_op: number; died: number }
@@ -46,22 +47,40 @@ const title = (s: string) => s.replace(/(^|[\s/-])([a-z])/g, (_, a: string, b: s
 
 export type BuyType = 'Pistol' | 'Bonus' | 'Eco' | 'Force' | 'Half' | 'Full' | 'Overtime' | 'Unknown'
 
+/** What pipeline/details.py records about a team's buy. Null when a player is missing from the feed. */
+export interface BuyState { round: number; full_kits: number | null; armed: number | null; banks: string | null }
+
+/** Credits for a lost round after 0, 1 and 2 or more losses in a row. */
+const LOSS_INCOME = [1_900, 2_400, 2_900]
+/** A Vandal or Phantom with a heavy shield. */
+const FULL_KIT_COST = 3_900
+const MAX_CREDITS = 9_000
+
 /**
- * Same thresholds as cloud9-hackathon/scripts/analysis_common.py `with_buy_type`, plus Bonus: the
- * round after a won pistol. Its winners have little money but face an eco, so counting it as a
- * force or half buy would make those look far stronger than they are.
+ * The buy type comes from what the five players hold, then from what they can afford next (VAL-7).
+ * - Full: at least 4 full kits (Vandal, Phantom, Operator or Odin with a heavy or regen shield).
+ * - Eco: at most 2 armed players (a primary weapon, or a paid sidearm with a shield).
+ * - Half: in between, and at least 4 players could still pay for a full kit after losing this round.
+ * - Force: in between, but the next full buy is given up. Nothing carries over from rounds 12 and
+ *   24, so there is no Half there.
+ * Ability spending is not a condition of its own: it already lowers the credits left.
+ *
+ * Bonus is the round after a won pistol. Its winners have little money but face an eco, so counting
+ * it as a force or half buy would make those look far stronger than they are.
  */
-export function buyType(r: { round: number; loadout: number | null; end_money: number | null }, wonPistol?: boolean): BuyType {
+export function buyType(r: BuyState, losses: number, wonPistol?: boolean): BuyType {
   if (r.round === 1 || r.round === 13) return 'Pistol'
   if (r.round >= 25) return 'Overtime'
   if (r.round === 2 || r.round === 14) {
     if (wonPistol === undefined) return 'Unknown'
     if (wonPistol) return 'Bonus'
   }
-  if (r.loadout === null) return 'Unknown'
-  if (r.loadout < 5_000) return 'Eco'
-  if (r.loadout >= 20_000) return 'Full'
-  return (r.end_money ?? Infinity) < 2_500 ? 'Force' : 'Half'
+  if (r.full_kits === null || r.armed === null || r.banks === null) return 'Unknown'
+  if (r.full_kits >= 4) return 'Full'
+  if (r.armed <= 2) return 'Eco'
+  const income = LOSS_INCOME[Math.min(losses, 2)]
+  const ready = (JSON.parse(r.banks) as number[]).filter((credits) => Math.min(MAX_CREDITS, credits + income) >= FULL_KIT_COST)
+  return ready.length >= 4 && r.round !== 12 && r.round !== 24 ? 'Half' : 'Force'
 }
 
 function counts<T>(rows: T[], by: (r: T) => string | null) {
@@ -73,21 +92,29 @@ function counts<T>(rows: T[], by: (r: T) => string | null) {
   return [...out].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
-/** Adds the buy type to team rounds. The rows must include the pistol rounds. */
-export function withBuyType<T extends { series: string; game: string; round: number; team: string; won: number; loadout: number | null; end_money: number | null }>(rows: T[]): (T & { buy: BuyType })[] {
+/** Adds the buy type to team rounds. The rows must include every round of each game, for the pistols and the loss streak. */
+export function withBuyType<T extends { series: string; game: string; round: number; team: string; won: number } & BuyState>(rows: T[]): (T & { buy: BuyType })[] {
   const id = (r: T, round: number) => `${key({ ...r, round })}:${r.team}`
-  const won = new Map(rows.filter((r) => r.round === 1 || r.round === 13).map((r) => [id(r, r.round), Boolean(r.won)]))
-  return rows.map((r) => ({ ...r, buy: buyType(r, won.get(id(r, r.round - 1))) }))
+  const won = new Map(rows.map((r) => [id(r, r.round), Boolean(r.won)]))
+  // Losses in a row before this round. The streak restarts with each half and after a missing round.
+  const losses = (r: T) => {
+    let n = 0
+    for (let round = r.round - 1; round >= (r.round >= 13 ? 13 : 1) && n < 2 && won.get(id(r, round)) === false; round--) n++
+    return n
+  }
+  return rows.map((r) => ({ ...r, buy: buyType(r, losses(r), won.get(id(r, r.round - 1))) }))
 }
 
 export function hasBriefData(db: Database.Database) {
-  return Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'op_hits'").get())
+  // `banks` is the newest column: a database built before it cannot be buy-typed and must be rebuilt.
+  return Boolean(db.prepare("SELECT 1 FROM pragma_table_info('team_rounds') WHERE name = 'banks'").get())
 }
 
 export function matchBrief(db: Database.Database, team: string, map: string, side: BriefSide, lowRate: boolean | 'auto' = 'auto', since = ''): Brief {
   const name = (db.prepare('SELECT name FROM teams WHERE id = ?').get(team) as { name: string } | undefined)?.name ?? team
   const all: RoundRow[] = withBuyType(db.prepare(`
     SELECT r.series, r.game, r.round, r.team, r.map, r.side, tr.won, tr.start_money, tr.end_money, tr.loadout,
+      tr.full_kits, tr.armed, tr.banks,
       s.date, s.event, s.low_rate, COALESCE(t.name, o.team) AS opponent
     FROM rounds r JOIN team_rounds tr USING (series, game, round, team) JOIN series_info s USING (series)
     JOIN rounds o ON o.series = r.series AND o.game = r.game AND o.round = r.round AND o.team <> r.team

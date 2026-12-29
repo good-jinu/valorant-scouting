@@ -22,7 +22,8 @@ import {
 // view renders an explicit empty state, never an error.
 
 const BUY_NOTE =
-  'Buy labels: Full = post-buy loadout value 20,000+, Eco = under 5,000, Force = under 2,500 team credits left after buying, Half = the rest. ' +
+  'Buy labels: Full = 4 or more players with a Vandal, Phantom, Operator or Odin and a heavy or regen shield. Eco = at most 2 players with a primary weapon, or a paid sidearm and a shield. ' +
+  'In between: Half = at least 4 players can still afford a rifle and heavy shield after losing this round, Force = they cannot. ' +
   `Pistol rounds and the round after a won pistol are not buy-typed. Rows and groups with n < ${LOW_SAMPLE} are marked low sample.`
 
 const shortSite = (s: ScoutSite) => (s === 'none' ? '-' : s === 'mid' ? 'Mid' : s === 'spawn' ? 'Spawn' : s)

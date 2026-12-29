@@ -9,6 +9,9 @@ Definitions
   zone       nearest valorant-api callout to the player, for example "A Main"
   weapon     the source's own weaponKills / damageDealtSources entry, never inferred
   has_op     the player held an Operator when the buy phase ended
+  full_kit   the player holds a Vandal, Phantom, Operator or Odin and a heavy or regen shield
+  armed      the player holds any primary weapon, or a paid sidearm and a shield
+  banks      JSON list of each player's credits when the buy phase ended
   low_rate   VCT Americas 2025 series, sampled at 1 Hz (positions can be up to 1 s old)
 """
 import argparse
@@ -25,6 +28,8 @@ from ingest import ROOT, jsonlines, radar, rows, short
 CALLOUT_URL = 'https://valorant-api.com/v1/maps?language=en-US'
 PRIMARY = {'stinger', 'spectre', 'bucky', 'judge', 'bulldog', 'guardian', 'phantom', 'vandal',
            'marshal', 'outlaw', 'operator', 'ares', 'odin'}
+# A full kit is one of these plus a heavy or regen shield (about 3,900 credits with a Vandal or Phantom).
+TOP_GUNS = {'phantom', 'vandal', 'operator', 'odin'}
 SIDEARM = {'classic': 0, 'shorty': 300, 'frenzy': 450, 'ghost': 500, 'bandit': 600, 'sheriff': 800}
 SHIELD = {'lightshield': 400, 'regenshield': 650, 'heavyshield': 1000}
 WANTED = ('round-started-freezetime', 'round-ended-freezetime', 'game-started-round', 'team-won-round',
@@ -39,7 +44,8 @@ DROP TABLE IF EXISTS series_info; DROP TABLE IF EXISTS spawns;
 CREATE TABLE series_info(series TEXT PRIMARY KEY, event TEXT, date TEXT, low_rate INTEGER);
 CREATE TABLE spawns(map TEXT PRIMARY KEY, ax REAL, ay REAL, dx REAL, dy REAL);
 CREATE TABLE team_rounds(series TEXT, game TEXT, round INTEGER, team TEXT, won INTEGER, start_money INTEGER,
-  end_money INTEGER, loadout INTEGER, util_uses INTEGER, util_pre_plant INTEGER, PRIMARY KEY(series,game,round,team));
+  end_money INTEGER, loadout INTEGER, util_uses INTEGER, util_pre_plant INTEGER,
+  full_kits INTEGER, armed INTEGER, banks TEXT, PRIMARY KEY(series,game,round,team));
 CREATE TABLE loadouts(series TEXT, game TEXT, round INTEGER, team TEXT, player TEXT, agent TEXT,
   primary_weapon TEXT, sidearm TEXT, shield TEXT, has_op INTEGER, carried_op INTEGER, died INTEGER,
   PRIMARY KEY(series,game,round,team,player));
@@ -106,6 +112,14 @@ def shield_of(player, ids):
     return next((i for i in ids if i in SHIELD), None) or ('heavyshield' if armor >= 40 else 'lightshield' if armor else None)
 
 
+def full_kit(ids, shield):
+    return shield in ('heavyshield', 'regenshield') and not TOP_GUNS.isdisjoint(ids)
+
+
+def is_armed(ids, shield):
+    return not PRIMARY.isdisjoint(ids) or bool(shield and any(SIDEARM.get(i) for i in ids))
+
+
 def extract_details(envelopes, series, maps, roster, eligible, callouts):
     """maps: {(session, game): map}; roster: {(session, game, player): row}; eligible: {(game, round)}."""
     out = {k: [] for k in ('team_rounds', 'loadouts', 'kills', 'op_hits', 'plants')}
@@ -149,11 +163,13 @@ def extract_details(envelopes, series, maps, roster, eligible, callouts):
                         if not who or not who['character_name']:
                             continue
                         ids = item_ids(p)
+                        shield = shield_of(p, ids)
                         cur['players'][p['id']] = {
                             'team': team['id'], 'name': who['player_name'], 'agent': who['character_name'],
                             'primary': next((i for i in ids if i in PRIMARY), None),
                             'sidearm': next((i for i in ids if i in SIDEARM), None),
-                            'shield': shield_of(p, ids),
+                            'shield': shield, 'full_kit': full_kit(ids, shield), 'armed': is_armed(ids, shield),
+                            'money': p.get('money') or 0,
                             'has_op': 'operator' in ids, 'carried_op': bool(freeze.get(('op', p['id']))),
                         }
                 continue
@@ -202,7 +218,11 @@ def finish(cur, winner, out):
     for team, (start, end, loadout) in cur['teams'].items():
         uses = [t for who, t in cur['uses'] if who == team]
         before = [t for t in uses if t >= 0 and (plant_t is None or t < plant_t)]
-        out['team_rounds'].append((*cur['key'], team, int(team == winner), start, end, loadout, len(uses), len(before)))
+        five = [p for p in cur['players'].values() if p['team'] == team]
+        # The buy type is judged over the whole team, so it stays unknown when a player is missing.
+        buy = (sum(p['full_kit'] for p in five), sum(p['armed'] for p in five),
+               json.dumps([p['money'] for p in five])) if len(five) == 5 else (None, None, None)
+        out['team_rounds'].append((*cur['key'], team, int(team == winner), start, end, loadout, len(uses), len(before), *buy))
     for pid, p in cur['players'].items():
         out['loadouts'].append((*cur['key'], p['team'], p['name'], p['agent'], p['primary'], p['sidearm'], p['shield'],
                                 int(p['has_op']), int(p['carried_op']), int(pid in cur['dead'])))
