@@ -30,3 +30,6 @@ dist-ssr
 .mcp.json
 .junie/mcp/mcp.json
 .cursor/mcp.json
+
+# Python
+__pycache__/
