@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { fetchEconScouting, fetchMeta } from '../../api/analysis'
 import { fetchApiJson } from '../../api/errors'
 import { useFetch } from '../../hooks/useFetch'
@@ -12,7 +12,7 @@ import { SkillsPanel } from './Skills'
 import { TeamsPanel } from './Teams'
 import { Chips } from './ui'
 import { Loading } from '../Status'
-import { isMockMeta } from './scout/model'
+import { SharedPickContext, defaultPick, isMockMeta, type ScoutingOptions, type SharedPick } from './scout/model'
 
 // Sub-navigation for the analysis of Cloud9's VALORANT data (from cloud9-hackathon).
 const SECTIONS = {
@@ -33,7 +33,7 @@ type SectionId = keyof typeof SECTIONS
 const SCOUT_SECTIONS: SectionId[] = ['econScouting', 'operator']
 
 const fetchScoutingOptions = (signal: AbortSignal) =>
-  fetchApiJson<{ coverage: unknown[] }>('/api/scouting/options', signal)
+  fetchApiJson<ScoutingOptions>('/api/scouting/options', signal)
 
 // Open on the first section this deployment has data for, so the first screen is never empty.
 function useDefaultSection(): SectionId | null {
@@ -52,6 +52,11 @@ export function AnalysisView() {
   const [picked, setSection] = useState<SectionId | null>(null)
   const fallback = useDefaultSection()
   const meta = useFetch('analysis:meta', fetchMeta)
+  const options = useFetch('scouting:options', fetchScoutingOptions)
+  const [chosen, setPick] = useState<SharedPick | null>(null)
+  const shared = useMemo(() => ({
+    pick: chosen ?? (options.status === 'success' && options.data.coverage.length > 0 ? defaultPick(options.data) : {}), setPick,
+  }), [chosen, options])
   const section = picked ?? fallback
   if (!section) return <Loading />
   const { View } = SECTIONS[section]
@@ -80,7 +85,7 @@ export function AnalysisView() {
       <div className="sub-nav">
         <Chips items={ids} value={section} onChange={setSection} labelOf={(id) => SECTIONS[id].label} />
       </div>
-      <View />
+      <SharedPickContext value={shared}><View /></SharedPickContext>
     </div>
   )
 }

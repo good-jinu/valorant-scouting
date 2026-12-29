@@ -185,7 +185,7 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
     ...utilityInsights(utility, histories),
     ...siteInsights(sites, side, plants, refs, trackPosition),
     ...economyInsights(all, refs, historyIn(all)),
-  ]
+  ].sort(currentFirst)
   const dates = selected.map((r) => r.date).sort()
   const opKeys = new Set(loadouts.filter((l) => l.has_op).map(key))
   const fullBuys = selected.filter((r) => r.buy === 'Full').map(key)
@@ -205,6 +205,10 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
     insights, answers: answers(operator, utility, sites, side, answerHistory), operator, utility, economy, sites,
   }
 }
+
+/** Puts what the last 90 days had no rounds for after everything else; the order otherwise stays. */
+const currentFirst = (a: { history?: History }, b: { history?: History }) =>
+  Number(a.history?.trend === 'absent') - Number(b.history?.trend === 'absent')
 
 type Refs = (rows: { series: string; game: string; round: number }[]) => RoundRef[]
 /** Takes the round keys behind a tally: those that show the habit, and all it is counted over. */
@@ -535,5 +539,5 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
       evidence: `They win ${weak[0].won}/${weak[0].plants} rounds after a plant on ${weak[0].site}, against ${weak.slice(1).map((s) => `${s.won}/${s.plants} on ${s.site}`).join(' and ')}.`,
     })
   }
-  return out
+  return out.sort(currentFirst)
 }

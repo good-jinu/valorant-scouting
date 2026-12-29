@@ -10,7 +10,7 @@ import { mapName } from './labels'
 import { OperatorMap, type MapPoint } from './scout/OperatorMap'
 import {
   BUY_COLOR, BUY_ORDER, LOW_SAMPLE, SITE_COLOR, SITE_ORDER, buyLabel, fmt, matches, sideLabel, siteLabel, sum,
-  useScoutSelection, wmean, isMockMeta, type Keyed, type PreferredSelection,
+  useScoutSelection, useSharedScoutSelection, wmean, isMockMeta, type Keyed, type PreferredSelection,
 } from './scout/model'
 import {
   Legend, Limitations, LowTag, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
@@ -43,7 +43,7 @@ export function EconomyScoutingPanel() {
 }
 
 function EconomyBody({ data }: { data: EconScouting }) {
-  const sel = useScoutSelection(data.rows)
+  const sel = useSharedScoutSelection(data.rows, isMockMeta(data.meta))
   const s = sel.selection
   if (!s) return <ScoutEmpty title="Economy scouting" reason="No team has any rounds in this view." />
 
@@ -73,7 +73,7 @@ function EconomyBody({ data }: { data: EconScouting }) {
       <SelectionSummary selection={s} rounds={total} />
       <Limitations meta={data.meta} />
       {total === 0 ? (
-        <Card title="Economy scouting" wide><p className="hint" style={{ marginTop: 0 }}>No buy-typed rounds for {s.team} on {mapName(s.map)} ({sideLabel(s.side)}). Pick the other side or another map.</p></Card>
+        <Card title="Economy scouting" wide><p className="hint" style={{ marginTop: 0 }}>No buy-typed rounds for {s.team} on {mapName(s.map)} ({sideLabel(s.side)}). Pick another side, map or team.</p></Card>
       ) : (
         <div className="card-grid">
           <Card
@@ -185,7 +185,7 @@ export function OperatorPanel() {
 }
 
 function OperatorBody({ data }: { data: OperatorScouting }) {
-  const sel = useScoutSelection(data.rows)
+  const sel = useSharedScoutSelection(data.rows, isMockMeta(data.meta))
   const [buy, setBuy] = useState<'all' | ScoutBuyType>('all')
   const s = sel.selection
   if (!s) return <ScoutEmpty title="Operator profiler" reason="No team has any rounds in this view." />
@@ -221,7 +221,7 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
       <SelectionSummary selection={s} rounds={total} />
       <Limitations meta={data.meta} />
       {total === 0 ? (
-        <Card title="Operator profiler" wide><p className="hint" style={{ marginTop: 0 }}>No rounds for this selection. Pick the other side or another map.</p></Card>
+        <Card title="Operator profiler" wide><p className="hint" style={{ marginTop: 0 }}>No buy-typed rounds for {s.team} on {mapName(s.map)} ({sideLabel(s.side)}). Pick another side, map or team.</p></Card>
       ) : (
         <div className="card-grid">
           {attributed ? (

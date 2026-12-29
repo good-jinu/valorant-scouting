@@ -123,10 +123,24 @@ test('Operator advice is tied to full buys and offers another site only on defen
       INSERT INTO team_rounds SELECT 's1', 'g', i, t.id, 0, 9000, 8000, 1000, 0, 0, 0, 0, '[0,0,0,0,0]' FROM n, teams t;
     `)
     assert.match(advice('defender')!.text, /spend utility on the Operator: .* Or attack the site it is not on\.$/)
+    const order = () => matchBrief(db, 'a', 'lotus', 'defender').answers.map((a) => a.id).filter((id) => ['clear-cypher', 'op-buy'].includes(id))
+    assert.deepEqual(order(), ['clear-cypher', 'op-buy'])
+    addNewerGame(db) // The last 90 days no longer have Cypher, so that suggestion moves back.
+    assert.deepEqual(order(), ['op-buy', 'clear-cypher'])
     db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
     assert.match(advice('attacker')!.text, /swing with two or more\.$/)
   } finally { db.close() }
 })
+
+// A newer game in which Cypher is not played and nobody holds an Operator.
+function addNewerGame(db: ReturnType<typeof fixture>) {
+  db.exec("INSERT INTO series_info VALUES ('s3', 'New event', '2026-08-01', 0)")
+  for (let n = 1; n <= 12; n++) {
+    db.prepare("INSERT INTO rounds VALUES ('s3','g',?,'a','lotus','defender'), ('s3','g',?,'b','lotus','attacker')").run(n, n)
+    db.prepare("INSERT INTO team_rounds VALUES ('s3','g',?,'a',1,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]'), ('s3','g',?,'b',0,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]')").run(n, n)
+    db.prepare("INSERT INTO loadouts VALUES ('s3','g',?,'a','P3','sova',NULL,'classic',NULL,0,0,0)").run(n)
+  }
+}
 
 test('habits report when they were last seen and what the last 90 days show', () => {
   const db = fixture()
@@ -134,15 +148,15 @@ test('habits report when they were last seen and what the last 90 days show', ()
     const history = (id: string, since = '') => matchBrief(db, 'a', 'lotus', 'defender', false, since).insights.find((i) => i.id === id)!.history
     assert.deepEqual(history('util-cypher-trapwire'), { lastSeen: '2026-02-01', recent: { k: 9, n: 12 }, trend: null })
 
-    // A newer game in which Cypher is not played and nobody holds an Operator.
-    db.exec("INSERT INTO series_info VALUES ('s3', 'New event', '2026-08-01', 0)")
-    for (let n = 1; n <= 12; n++) {
-      db.prepare("INSERT INTO rounds VALUES ('s3','g',?,'a','lotus','defender'), ('s3','g',?,'b','lotus','attacker')").run(n, n)
-      db.prepare("INSERT INTO team_rounds VALUES ('s3','g',?,'a',1,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]'), ('s3','g',?,'b',0,20000,1000,22000,5,3,5,5,'[0,0,0,0,0]')").run(n, n)
-      db.prepare("INSERT INTO loadouts VALUES ('s3','g',?,'a','P3','sova',NULL,'classic',NULL,0,0,0)").run(n)
-    }
+    addNewerGame(db)
     assert.deepEqual(history('util-cypher-trapwire'), { lastSeen: '2026-02-01', recent: { k: 0, n: 0 }, trend: 'absent' })
     assert.deepEqual(history('op-presence'), { lastSeen: '2026-02-01', recent: { k: 0, n: 11 }, trend: 'changed' })
+
+    // What the last 90 days had no rounds for comes last.
+    const brief = matchBrief(db, 'a', 'lotus', 'defender')
+    const absent = brief.insights.map((i) => i.history.trend === 'absent')
+    assert.ok(absent.includes(true) && absent.includes(false))
+    assert.deepEqual(absent, [...absent].sort((a, b) => Number(a) - Number(b)))
 
     // When the newest matches belong to other teams there is nothing recent to compare with.
     db.exec("INSERT INTO series_info VALUES ('s4', 'Other teams', '2027-06-01', 0)")

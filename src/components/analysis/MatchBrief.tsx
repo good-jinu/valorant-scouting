@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import type { Brief, BriefSide, History, Insight, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
 import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
@@ -7,21 +7,13 @@ import { ErrorMessage, Loading, NoData } from '../Status'
 import { mapName } from './labels'
 import { MapHeatmap } from './MapHeatmap'
 import { UtilityByBuyPanel } from './ScoutPanels'
-import { LOW_SAMPLE } from './scout/model'
+import { LOW_SAMPLE, SharedPickContext, defaultPick, type ScoutingOptions, type SharedPick } from './scout/model'
 import { OperatorMap } from './scout/OperatorMap'
 import { Legend, LowTag, Stack } from './scout/shared'
 import { Card, Chips } from './ui'
 
 // The one-page Match brief (VAL-16): pick the next opponent and read what they repeat, how often,
 // and which rounds to open in the VOD. The same page works on Cloud9 for self-scouting.
-
-interface Team { id: string; name: string; rounds: number; cloud9: number; metCloud9: string | null }
-interface Options {
-  teams: Team[]
-  coverage: { team: string; map: string; rounds: number; lowRate: number; opRounds: number }[]
-  latestMatchDate: string | null
-  last90Since: string | null
-}
 
 const SIDES = ['defender', 'attacker', 'all'] as const
 const SIDE_LABEL: Record<BriefSide, string> = { defender: 'Defense', attacker: 'Attack', all: 'Both sides' }
@@ -38,7 +30,7 @@ const HEAT: [number, number, number] = [255, 90, 80]
 const label = (s: string) => s.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 const share = (t: Tally) => (t.n ? `${Math.round((100 * t.k) / t.n)}%` : '-')
 
-const fetchOptions = (signal: AbortSignal) => fetchApiJson<Options>('/api/scouting/options', signal)
+const fetchOptions = (signal: AbortSignal) => fetchApiJson<ScoutingOptions>('/api/scouting/options', signal)
 
 export function MatchBriefPanel() {
   const options = useFetch('scouting:options', fetchOptions)
@@ -48,28 +40,38 @@ export function MatchBriefPanel() {
   return <BriefPage options={options.data} />
 }
 
-// Open on the opponent Cloud9 has actually met with the most Operator rounds on one map's defense.
-function defaultPick({ teams, coverage }: Options) {
-  const met = new Set(teams.filter((t) => t.metCloud9).map((t) => t.id))
-  const ranked = [...coverage].sort((a, b) => b.opRounds - a.opRounds || b.rounds - a.rounds)
-  const pick = ranked.find((c) => met.has(c.team)) ?? ranked[0]
-  return { team: pick.team, map: pick.map }
+// The shared selection in this page's terms. Another tab names the team only, and two teams can share
+// a name, so take the one with rounds on that map.
+function resolvePick(options: ScoutingOptions, shared: SharedPick): { team: string; map: string } {
+  const ids = options.teams.filter((t) => t.name === shared.team).map((t) => t.id)
+  const rows = options.coverage.filter((c) => ids.includes(c.team))
+  const onMap = rows.filter((c) => c.map === shared.map)
+  const row = onMap.find((c) => c.team === shared.teamId) ?? onMap[0] ?? rows.find((c) => c.team === shared.teamId) ?? rows[0]
+  if (row) return { team: row.team, map: row.map }
+  const { teamId, map } = defaultPick(options)
+  return { team: teamId, map }
 }
 
-function BriefPage({ options }: { options: Options }) {
-  const [pick, setPick] = useState(() => defaultPick(options))
-  const [side, setSide] = useState<BriefSide>('defender')
+function BriefPage({ options }: { options: ScoutingOptions }) {
+  const local = useState<SharedPick>({})
+  const shared = useContext(SharedPickContext)
+  const [selected, setSelected] = shared ? [shared.pick, shared.setPick] : local
+  const pick = resolvePick(options, selected)
+  const side = selected.side ?? 'defender'
   const [period, setPeriod] = useState<Period>('all')
   // Null lets the server decide: 1 Hz rounds fill in only where full-rate ones are too few.
   const [lowRate, setLowRate] = useState<boolean | null>(null)
   const maps = options.coverage.filter((c) => c.team === pick.team)
   const team = options.teams.find((t) => t.id === pick.team)!
-  const choose = (next: typeof pick) => { setPick(next); setLowRate(null) }
-  const pickTeam = (id: string) => choose({ team: id, map: options.coverage.find((c) => c.team === id)!.map })
+  const choose = (next: { team: string; map: string; side: BriefSide }) => {
+    setSelected({ team: options.teams.find((t) => t.id === next.team)!.name, teamId: next.team, map: next.map, side: next.side })
+    setLowRate(null)
+  }
+  const pickTeam = (id: string) => choose({ team: id, map: options.coverage.find((c) => c.team === id)!.map, side })
   const own = options.teams.filter((t) => t.cloud9)
   const met = options.teams.filter((t) => !t.cloud9 && t.metCloud9).sort((a, b) => b.metCloud9!.localeCompare(a.metCloud9!))
   const others = options.teams.filter((t) => !t.cloud9 && !t.metCloud9)
-  const group = (name: string, teams: Team[]) => teams.length > 0 && (
+  const group = (name: string, teams: ScoutingOptions['teams']) => teams.length > 0 && (
     <optgroup label={name}>{teams.map((t) => <option key={t.id} value={t.id}>{t.name} ({t.rounds} rounds)</option>)}</optgroup>
   )
   const since = period === '2026' ? '2026-01-01' : period === 'last90' && options.latestMatchDate ? options.last90Since : null
@@ -92,7 +94,7 @@ function BriefPage({ options }: { options: Options }) {
         </label>
         <div className="scout-field">
           <span>Side they play</span>
-          <Chips items={SIDES} value={side} onChange={(s) => { setSide(s); setLowRate(null) }} labelOf={(s) => SIDE_LABEL[s]} />
+          <Chips items={SIDES} value={side} onChange={(s) => choose({ ...pick, side: s })} labelOf={(s) => SIDE_LABEL[s]} />
         </div>
         <div className="scout-field">
           <span>Period</span>
@@ -101,7 +103,7 @@ function BriefPage({ options }: { options: Options }) {
         <button className="chip print-button" onClick={() => window.print()}>Print / save PDF</button>
         <div className="scout-field map-field">
           <span>Map (rounds)</span>
-          <Chips items={maps.map((m) => m.map)} value={pick.map} onChange={(map) => choose({ ...pick, map })}
+          <Chips items={maps.map((m) => m.map)} value={pick.map} onChange={(map) => choose({ ...pick, map, side })}
             labelOf={(m) => `${mapName(m)} · ${maps.find((x) => x.map === m)!.rounds}`} />
         </div>
       </div>
