@@ -28,6 +28,8 @@ export const UTILITY: Record<string, UtilityCategory> = {
   flashpoint: 'flash', 'flash-drive': 'flash', curveball: 'flash', blindside: 'flash', paranoia: 'flash',
   leer: 'flash', 'guiding-light': 'flash', dizzy: 'flash', 'arc-rose': 'flash',
 }
+/** Devices of Cypher, Killjoy and Chamber that damage destroys, so "break it" is sound advice. */
+const BREAKABLE = new Set(['trapwire', 'spycam', 'alarmbot', 'turret', 'trademark'])
 const CATEGORY_ORDER: UtilityCategory[] = ['placeable', 'recon', 'smoke', 'stall', 'flash']
 
 interface RoundRow {
@@ -477,11 +479,17 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
   for (const u of utility.filter((x) => side !== 'all' && x.category === 'placeable' && x.agentRounds >= MIN_N && x.zones.length > 0 && !/spawn/i.test(x.zones[0].zone))
     .sort((a, b) => absent(a) - absent(b) || b.zones[0].rounds / b.agentRounds - a.zones[0].rounds / a.agentRounds))
     if (u.zones[0].rounds / u.agentRounds >= 0.4 && !traps.has(u.agent) && traps.size < 2) traps.set(u.agent, u)
+  const trapText = (u: UtilityBrief) => {
+    const [agent, device, zone] = [title(u.agent), title(u.ability), u.zones[0].zone]
+    if (!BREAKABLE.has(u.ability)) return side === 'attacker'
+      ? `Check for ${agent}'s ${device} around ${zone} before flanking through there.`
+      : `When they show ${agent}, plan a utility clear for ${zone} or start the round elsewhere.`
+    return side === 'attacker'
+      ? `Before flanking through ${zone}, break ${agent}'s ${device} so they must leave a player watching their back. If you are short on players or need to stay hidden, leave it and do not flank there.`
+      : `When they show ${agent}, find the ${device} around ${zone} with an Initiator's drone. Break it with damage utility and enter, or use the threat to go elsewhere.`
+  }
   for (const u of traps.values()) out.push({
-    id: `clear-${u.agent}`, n: u.agentRounds,
-    text: side === 'attacker'
-      ? `Check for ${title(u.agent)}'s ${title(u.ability)} around ${u.zones[0].zone} before flanking through there.`
-      : `When they show ${title(u.agent)}, plan a utility clear for ${u.zones[0].zone} or start the round elsewhere.`,
+    id: `clear-${u.agent}`, n: u.agentRounds, text: trapText(u),
     history: { ...history.utility.get(utilityId(u))!, unit: `rounds with ${title(u.agent)}` },
     evidence: `${title(u.ability)} is cast from ${u.zones[0].zone} in ${u.zones[0].rounds} of ${u.agentRounds} rounds with ${title(u.agent)}.`,
   })
@@ -489,7 +497,7 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
     .reduce((t, b) => ({ k: t.k + b.presence.k, n: t.n + b.presence.n }), { k: 0, n: 0 }))
   if (full.n >= MIN_N && cheap.n >= MIN_N && full.k / full.n >= 0.25 && full.k / full.n - cheap.k / cheap.n >= MIN_GAP) out.push({
     id: 'op-buy', n: full.n + cheap.n,
-    text: 'Save anti-Operator smokes and flashes for their full buys; take duels more freely when they are short on credits.',
+    text: `On their full buys, spend utility on the Operator: smoke its view to make it move, bait the first shot, then flash and swing with two or more.${side === 'defender' ? ' Or attack the site it is not on.' : ''}`,
     evidence: `They hold an Operator in ${full.k}/${full.n} (${percent(full)}) full-buy rounds and ${cheap.k}/${cheap.n} (${percent(cheap)}) eco, force and half-buy rounds.`,
     history: { ...history.fullBuyOperator, unit: 'full-buy rounds' },
   })

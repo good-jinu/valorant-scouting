@@ -98,12 +98,33 @@ test('trap advice fits the side the opponent plays, and never points at a spawn'
   const db = fixture()
   try {
     const advice = (side: 'attacker' | 'defender' | 'all') => matchBrief(db, 'a', 'lotus', side).answers.find((a) => a.id === 'clear-cypher')?.text
-    assert.match(advice('defender')!, /plan a utility clear for A Main/)
+    assert.match(advice('defender')!, /find the Trapwire around A Main with an Initiator's drone\. Break it/)
     assert.equal(advice('all'), undefined)
     db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
-    assert.match(advice('attacker')!, /Check for Cypher's Trapwire around A Main before flanking/)
+    assert.match(advice('attacker')!, /Before flanking through A Main, break Cypher's Trapwire/)
+    // Only devices known to break get that advice.
+    db.exec("UPDATE casts SET ability = 'razorvine'")
+    assert.match(advice('attacker')!, /Check for Cypher's Razorvine around A Main before flanking/)
     db.exec("UPDATE casts SET zone = 'Attacker Side Spawn'")
     assert.equal(advice('attacker'), undefined)
+  } finally { db.close() }
+})
+
+test('Operator advice is tied to full buys and offers another site only on defense', () => {
+  const db = fixture()
+  try {
+    const advice = (side: 'attacker' | 'defender') => matchBrief(db, 'a', 'lotus', side).answers.find((a) => a.id === 'op-buy')
+    assert.equal(advice('defender'), undefined)
+    // Ten eco rounds without an Operator give the full buys something to compare with.
+    db.exec(`
+      WITH RECURSIVE n(i) AS (SELECT 13 UNION ALL SELECT i + 1 FROM n WHERE i < 24)
+      INSERT INTO rounds SELECT 's1', 'g', i, t.id, 'lotus', CASE t.id WHEN 'a' THEN 'defender' ELSE 'attacker' END FROM n, teams t;
+      WITH RECURSIVE n(i) AS (SELECT 13 UNION ALL SELECT i + 1 FROM n WHERE i < 24)
+      INSERT INTO team_rounds SELECT 's1', 'g', i, t.id, 0, 9000, 8000, 1000, 0, 0 FROM n, teams t;
+    `)
+    assert.match(advice('defender')!.text, /spend utility on the Operator: .* Or attack the site it is not on\.$/)
+    db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
+    assert.match(advice('attacker')!.text, /swing with two or more\.$/)
   } finally { db.close() }
 })
 
