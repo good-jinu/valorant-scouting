@@ -34,9 +34,6 @@ export const matches = (r: { team: string; map: string; side: ScoutSide }, s: Se
 // MOCK data says so with the word MOCK (capitals) in meta.source, e.g. "MOCK fixture (...)".
 export const isMockMeta = (meta: { source: string }) => /\bMOCK\b/.test(meta.source)
 
-// A selection another panel asks for. Used as the starting pick when this data has it.
-export interface PreferredSelection { team: string; map: string; side?: ScoutSide }
-
 // The team, map and side that Match brief, Economy scouting and Operator share, so switching tabs keeps them.
 // The brief knows teams by id and the views by name; `teamId` tells apart two teams with one name.
 export interface SharedPick { team?: string; teamId?: string; map?: string; side?: BriefSide }
@@ -69,12 +66,6 @@ export function useSharedScoutSelection(sample: Keyed[], isMock: boolean) {
   return useSelection(sample, { ...pick, side: pick.side && SCOUT_SIDE[pick.side] }, ({ team, map, side }) => setPick({
     team, map, teamId: team === pick.team ? pick.teamId : undefined, side: side ? BRIEF_SIDE[side] : pick.side,
   }), true)
-}
-
-/** A selection of the panel's own, falling back to the team and map with the most rounds. */
-export function useScoutSelection(sample: Keyed[], preferred?: PreferredSelection) {
-  const [pick, setPick] = useState<ScoutPick>(() => preferred ?? {})
-  return useSelection(sample, pick, (next) => setPick({ ...next, side: next.side ?? pick.side }), false)
 }
 
 interface ScoutPick { team?: string; map?: string; side?: ScoutSide }

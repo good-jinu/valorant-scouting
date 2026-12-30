@@ -6,11 +6,12 @@ Pick the next opponent and get a one-page **Match brief**: what they repeat on a
 
 ## What a coach gets
 
-- **What they repeat.** Each tendency is one sentence with its count: which ability, from which spot, in how many of the rounds they played that agent. Nothing is written from fewer than 10 observations.
+- **The habit to prepare for first.** One habit they still show in the last 90 days, how often other teams do the same, a response, and the rounds to watch. Without enough recent rounds it is marked as an old habit.
+- **Other habits.** Folded below, like every section after the first. Each tendency is one sentence with its count: which ability, from which spot, in how many of the rounds they played that agent. Nothing is written from fewer than 10 observations.
 - **Rounds to watch.** Tendencies list the most recent rounds that show them (date, opponent, map, round), so VOD review starts at the right moment.
 - **Operator profile.** Who holds it, whether it changes hands, where hits come from by 20-second window, forward or passive on defense, and what happens when the holder dies early.
 - **Utility habits.** Heatmaps and round counts per spot for traps, recon, smokes, stall and flashes.
-- **How Cloud9 could respond.** Suggestions, each next to the observed numbers it rests on.
+- **How Cloud9 could respond.** Suggestions, each next to the observed numbers it rests on. A suggestion is left out once the last 90 days no longer show its habit.
 - **Self-scouting.** Choose Cloud9 or Cloud9 GC to see what opponents can read about us.
 - **Print / save PDF** for the match folder.
 

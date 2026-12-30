@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
-  fetchBuyTactics, fetchEconScouting, fetchOperatorScouting, pct,
-  type BuyTactics, type BuyTacticsRow, type EconScouting, type NextRound, type OperatorScouting, type PistolRow, type ScoutBuyType, type ScoutSite,
+  fetchEconScouting, fetchOperatorScouting, pct,
+  type EconScouting, type NextRound, type OperatorScouting, type PistolRow, type ScoutBuyType, type ScoutSite,
 } from '../../api/analysis'
 import { useFetch } from '../../hooks/useFetch'
 import { ErrorMessage, Loading } from '../Status'
@@ -10,10 +10,10 @@ import { mapName } from './labels'
 import { OperatorMap, type MapPoint } from './scout/OperatorMap'
 import {
   BUY_COLOR, BUY_ORDER, LOW_SAMPLE, SITE_COLOR, SITE_ORDER, buyLabel, fmt, matches, sideLabel, siteLabel, sum,
-  useScoutSelection, useSharedScoutSelection, wmean, isMockMeta, type Keyed, type PreferredSelection,
+  useSharedScoutSelection, wmean, isMockMeta,
 } from './scout/model'
 import {
-  Legend, Limitations, LowTag, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
+  Legend, Limitations, MockBanner, N, Rate, ScoutEmpty, ScoutFilters, SelectionSummary, SourceFooter, SourceRows, Stack,
 } from './scout/shared'
 
 // VAL-17 / VAL-13 / VAL-14 panels over the optional scouting bundle views. Each panel shows one
@@ -323,123 +323,5 @@ function OperatorBody({ data }: { data: OperatorScouting }) {
       <p className="hint">{BUY_NOTE}{attributed && ' Kill positions are 0-1 ratios of the valorant-api.com minimap image.'}</p>
       <SourceFooter meta={data.meta} />
     </div>
-  )
-}
-
-// ---------------- Utility / tactics by buy ----------------
-
-export function UtilityByBuyPanel({ preferred }: { preferred?: PreferredSelection }) {
-  const state = useFetch('analysis:buy_tactics', fetchBuyTactics)
-  if (state.status === 'loading') return <Loading />
-  if (state.status === 'error') return <ErrorMessage error={state.error} />
-  const data = state.data
-  if (!data) return <ScoutEmpty title="Utility by buy type" />
-  if (isEmpty(data.rows)) return <ScoutEmpty title="Utility by buy type" reason="The bundle includes this view but it has no rows." />
-  return <UtilityBody data={data} preferred={preferred} />
-}
-
-function UtilityBody({ data, preferred }: { data: BuyTactics; preferred?: PreferredSelection }) {
-  // Several tags share one buy type's rounds, so count each team/map/side/buy group once.
-  const sample = useMemo<Keyed[]>(() => {
-    const groups = new Map<string, Keyed>()
-    for (const r of data.rows) {
-      const k = `${r.team}|${r.map}|${r.side}|${r.buy_type}`
-      const g = groups.get(k)
-      if (!g || r.n > g.n) groups.set(k, { team: r.team, map: r.map, side: r.side, n: r.n })
-    }
-    return [...groups.values()]
-  }, [data.rows])
-  const sel = useScoutSelection(sample, isMockMeta(data.meta) ? undefined : preferred)
-  const s = sel.selection
-  if (!s) return <ScoutEmpty title="Utility by buy type" reason="No team has any rounds in this view." />
-  const isMock = isMockMeta(data.meta)
-  // MOCK data never pairs itself with a real team picked above.
-  const followsAbove = !isMock && preferred !== undefined && sample.some((g) => g.team === preferred.team && g.map === preferred.map && g.n > 0)
-
-  const rows = data.rows.filter((r) => matches(r, s))
-  const groups = BUY_ORDER.map((buy) => {
-    const tags = rows.filter((r) => r.buy_type === buy).sort((a, b) => b.tag_rate - a.tag_rate)
-    return { buy, tags, n: Math.max(0, ...tags.map((t) => t.n)) }
-  })
-  const total = sum(groups.map((g) => g.n))
-
-  return (
-    <div className="analysis">
-      <MockBanner meta={data.meta} />
-      {preferred && !followsAbove && (
-        <p className="hint" style={{ marginTop: 0 }}>
-          {isMock
-            ? 'This section uses MOCK data, so it has its own team selector and does not follow the selection above.'
-            : `No buy-type data for ${preferred.team} on ${mapName(preferred.map)}; pick a team below.`}
-        </p>
-      )}
-      <ScoutFilters state={sel} />
-      <SelectionSummary selection={s} rounds={total} />
-      <Limitations meta={data.meta} />
-      {total === 0 ? (
-        <Card title="Utility by buy type" wide><p className="hint" style={{ marginTop: 0 }}>No rounds for this selection. Pick the other side or another map.</p></Card>
-      ) : (
-        <div className="card-grid">
-          {groups.map((g) => (
-            <section key={g.buy} className={g.n > 0 && g.n < LOW_SAMPLE ? 'panel low' : 'panel'}>
-              <header className="buy-head">
-                <h3><i className="swatch" style={{ background: BUY_COLOR[g.buy] }} />{buyLabel(g.buy)} rounds</h3>
-                <span className="n-pill">n = {g.n}</span>
-                {g.n > 0 && g.n < LOW_SAMPLE && <LowTag />}
-              </header>
-              {g.tags.length === 0 ? <p className="hint" style={{ marginTop: 0 }}>No {g.buy} rounds or no tag met the rules for this selection.</p> : (
-                <ul className="tag-list">
-                  {g.tags.map((t) => <TagItem key={t.tactic_tag} t={t} />)}
-                </ul>
-              )}
-              <FirstContact c={g.tags[0]?.first_contact} />
-            </section>
-          ))}
-          <div className="panel wide evidence-only">
-            <SourceRows rows={rows} columns={[
-              { label: 'Buy', get: (r) => r.buy_type }, { label: 'n', get: (r) => r.n, num: true },
-              { label: 'tactic_tag', get: (r) => r.tactic_tag }, { label: 'tag_rate', get: (r) => r.tag_rate, num: true },
-              { label: 'evidence', get: (r) => JSON.stringify(r.evidence) },
-            ]} />
-          </div>
-        </div>
-      )}
-      <p className="hint">
-        Tags come only from the observed variables shown under each tag. Tag rate = share of that buy type's n rounds matching the tag.
-        Counters are suggestions derived from the tag, not observed outcomes. {BUY_NOTE}
-      </p>
-      <SourceFooter meta={data.meta} />
-    </div>
-  )
-}
-
-function FirstContact({ c }: { c: BuyTacticsRow['first_contact'] }) {
-  if (!c || c.n === 0) return null
-  return (
-    <div className={c.low_sample ? 'low' : undefined}>
-      <h4 className="sub-head">First kill of the round, by area</h4>
-      <Stack parts={SITE_ORDER.map((site) => ({ key: site, label: shortSite(site), value: c.rates[site] ?? 0, color: SITE_COLOR[site] }))} />
-      <p className="hint"><N n={c.n} /> rounds. Where the victim stood; either team may have got the kill.</p>
-    </div>
-  )
-}
-
-function TagItem({ t }: { t: BuyTacticsRow }) {
-  const e = t.evidence
-  return (
-    <li>
-      <div className="tag-top">
-        <b>{t.tactic_tag}</b>
-        <Rate v={t.tag_rate} color="#ff4655" />
-      </div>
-      <p className="tag-evidence">
-        <span>{siteLabel(e.site)}</span>
-        <span>plant {pct(e.plant_rate, 0)}</span>
-        <span>pre-plant utility {fmt(e.avg_pre_plant_utility)}</span>
-        <span>plant at {fmt(e.avg_plant_time_sec)}s</span>
-        <span>≈ {Math.round(t.tag_rate * t.n)} of {t.n} rounds</span>
-      </p>
-      <p className="tag-counter"><span>Counter</span>{t.counter}</p>
-    </li>
   )
 }

@@ -23,15 +23,31 @@ export interface Insight {
   topic: 'operator' | 'utility' | 'economy' | 'sites'
   /** What they do, as one sentence with its numbers. */
   text: string
+  /** The same without numbers, for habits that can lead the page. */
+  claim?: string
   tally: Tally
+  /** The same count for every other team on this map and side. */
+  baseline?: Tally
   /** What the numbers count. */
   unit: string
   rounds: RoundRef[]
   history: History
 }
 
+/** The one habit the page opens on. */
+export interface Lead {
+  insight: string
+  /** The answer that goes with it, if there is one. */
+  answer: string | null
+  /** `current`: `tally` counts the last 90 days. `old`: too few recent rounds, so it counts the whole period. */
+  status: 'current' | 'old'
+  tally: Tally
+}
+
 export interface Answer {
   id: string; text: string; evidence: string; n: number
+  /** The insight it answers. */
+  habit?: string
   /** Set when the suggestion rests on one habit; `unit` names what its counts are out of. */
   history?: History & { unit: string }
 }
@@ -84,6 +100,7 @@ export interface Brief {
     /** Rounds in the last 90 days of the database. */
     recentRounds: number
   }
+  lead: Lead | null
   insights: Insight[]
   answers: Answer[]
   operator: OperatorBrief

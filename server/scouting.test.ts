@@ -125,10 +125,11 @@ test('Operator advice is tied to full buys and offers another site only on defen
     assert.match(advice('defender')!.text, /spend utility on the Operator: .* Or attack the site it is not on\.$/)
     const order = () => matchBrief(db, 'a', 'lotus', 'defender').answers.map((a) => a.id).filter((id) => ['clear-cypher', 'op-buy'].includes(id))
     assert.deepEqual(order(), ['clear-cypher', 'op-buy'])
-    addNewerGame(db) // The last 90 days no longer have Cypher, so that suggestion moves back.
-    assert.deepEqual(order(), ['op-buy', 'clear-cypher'])
     db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'attacker' ELSE 'defender' END")
     assert.match(advice('attacker')!.text, /swing with two or more\.$/)
+    db.exec("UPDATE rounds SET side = CASE team WHEN 'a' THEN 'defender' ELSE 'attacker' END")
+    addNewerGame(db) // Neither Cypher nor an Operator in the last 90 days: both suggestions go.
+    assert.deepEqual(order(), [])
   } finally { db.close() }
 })
 
@@ -162,6 +163,39 @@ test('habits report when they were last seen and what the last 90 days show', ()
     db.exec("INSERT INTO series_info VALUES ('s4', 'Other teams', '2027-06-01', 0)")
     assert.deepEqual(history('op-presence'), { lastSeen: '2026-02-01', recent: null, trend: null })
     assert.equal(matchBrief(db, 'a', 'lotus', 'defender').sample.recentRounds, 0)
+  } finally { db.close() }
+})
+
+test('the page leads with a current habit that other teams do not share, and its answer', () => {
+  const db = fixture()
+  try {
+    // Another team plays Cypher in 12 rounds and uses the same spot in 3 of them.
+    db.exec("INSERT INTO teams VALUES ('c', 'Charlie')")
+    for (let n = 1; n <= 12; n++) {
+      db.prepare("INSERT INTO rounds VALUES ('s1','h',?,'c','lotus','defender')").run(n)
+      db.prepare("INSERT INTO loadouts VALUES ('s1','h',?,'c','P9','cypher',NULL,'classic',NULL,1,0,0)").run(n)
+      if (n <= 3) db.prepare("INSERT INTO casts VALUES ('s1','h',?,'c','P9','cypher','trapwire',0.1,0.2,'A Main')").run(n)
+    }
+    const brief = (since = '') => matchBrief(db, 'a', 'lotus', 'defender', false, since)
+    const { lead, insights } = brief()
+    assert.deepEqual(insights.find((i) => i.id === 'util-cypher-trapwire')!.baseline, { k: 3, n: 12 })
+    // The Operator is in every round too, but every other team also has it, so it does not lead.
+    assert.deepEqual(insights.find((i) => i.id === 'op-presence')!.tally, { k: 14, n: 14 })
+    assert.deepEqual(lead, { insight: 'util-cypher-trapwire', answer: 'clear-cypher', status: 'current', tally: { k: 9, n: 12 } })
+    // Inside the last 90 days every round is recent.
+    db.exec("UPDATE series_info SET date = '2026-01-30' WHERE series = 's1'")
+    assert.equal(brief('2026-01-01').lead!.status, 'current')
+
+    // Once the habit stops, it no longer leads and its answer is gone.
+    addNewerGame(db)
+    const later = brief()
+    assert.notEqual(later.lead?.insight, 'util-cypher-trapwire')
+    assert.ok(later.answers.every((a) => a.habit !== 'util-cypher-trapwire'))
+
+    // With no recent rounds at all it can lead again, marked as old and counted over the whole period.
+    db.exec("DELETE FROM rounds WHERE series = 's3'; UPDATE series_info SET date = '2027-06-01' WHERE series = 's3'")
+    assert.deepEqual(brief().lead, { insight: 'util-cypher-trapwire', answer: 'clear-cypher', status: 'old', tally: { k: 9, n: 12 } })
+    assert.equal(matchBrief(db, 'a', 'haven', 'attacker').lead?.answer ?? null, null)
   } finally { db.close() }
 })
 

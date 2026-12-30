@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3'
 import type {
-  Answer, Brief, BriefSide, History, HitPoint, Insight, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
+  Answer, Brief, BriefSide, History, HitPoint, Insight, Lead, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
 } from '../src/api/brief-types.ts'
 
 // The one-page Match brief: what an opponent repeats on one map and side, how often, and the
@@ -182,7 +182,7 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
 
   const insights = [
     ...operatorInsights(operator, hits, map, side, selected, loadouts, refs, track, trackPosition),
-    ...utilityInsights(utility, histories),
+    ...utilityInsights(utility, histories, utilityBaseline(db, team, map, side, since, includeLowRate)),
     ...siteInsights(sites, side, plants, refs, trackPosition),
     ...economyInsights(all, refs, historyIn(all)),
   ].sort(currentFirst)
@@ -194,6 +194,7 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
     fullBuyOperator: track(fullBuys.filter((k) => opKeys.has(k)), fullBuys),
     openingHits: trackPosition(hits.filter((h) => bucketOf(h.t) === 0).map(key), hits.map(key)),
   }
+  const suggestions = answers(operator, utility, sites, side, answerHistory)
   return {
     team: { id: team, name }, map, side,
     sample: {
@@ -202,8 +203,35 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
       lowRateRounds, positionRounds: positioned.length, includesLowRate: includeLowRate,
       recentRounds: selected.filter((r) => r.date >= cutoff).length,
     },
-    insights, answers: answers(operator, utility, sites, side, answerHistory), operator, utility, economy, sites,
+    lead: leadHabit(insights, suggestions, Boolean(cutoff) && since >= cutoff), insights, answers: suggestions, operator, utility, economy, sites,
   }
+}
+
+/** A habit leads only when it shows in at least this share of its rounds, or stands out from other teams. */
+const LEAD_SHARE = 0.5
+const rate = (t: Tally) => t.k / t.n
+
+/**
+ * Picks the one habit to prepare for first: still current, unlike other teams, and with an answer,
+ * in that order. Without enough recent rounds the best older habit is used and marked as old.
+ */
+function leadHabit(insights: Insight[], suggestions: Answer[], allRecent: boolean): Lead | null {
+  const candidates = insights.flatMap((i) => {
+    if (!i.claim || i.history.trend === 'absent') return []
+    const recent = allRecent ? i.tally : i.history.recent
+    const current = recent !== null && recent.n >= MIN_N
+    const tally = current ? recent : i.tally
+    const gap = i.baseline && i.baseline.n >= MIN_N ? rate(tally) - rate(i.baseline) : 0
+    if (rate(tally) < LEAD_SHARE && gap < MIN_GAP) return []
+    const answer = suggestions.find((a) => a.habit === i.id)?.id ?? null
+    const lead: Lead = { insight: i.id, answer, status: current ? 'current' : 'old', tally }
+    return [{ lead, order: [Number(current), Number(gap >= MIN_GAP), Number(answer !== null), gap, rate(tally)] }]
+  })
+  candidates.sort((a, b) => {
+    const at = a.order.findIndex((v, n) => v !== b.order[n])
+    return at < 0 ? 0 : b.order[at] - a.order[at]
+  })
+  return candidates[0]?.lead ?? null
 }
 
 /** Puts what the last 90 days had no rounds for after everything else; the order otherwise stays. */
@@ -356,6 +384,7 @@ function operatorInsights(
     out.push({
       id: 'op-presence', topic: 'operator', tally: op.presence, unit: 'non-pistol rounds',
       text: `They start ${percent(op.presence)} of non-pistol rounds ${sideText(side)} with an Operator.${usual}`, rounds: refs(opRows),
+      claim: `They start non-pistol rounds ${sideText(side)} with an Operator`, baseline: op.baseline,
       history: track(gun.filter((k) => opKeys.includes(k)), gun),
     })
   }
@@ -375,13 +404,15 @@ function operatorInsights(
       text: primary
         ? `${player} (${agents}) holds the Operator in ${percent(tally)} of their Operator rounds.${shift}`
         : `No fixed Operator player: ${players} players have held it, ${player} (${agents}) most often.${shift}`,
+      claim: `${player} (${agents}) holds the Operator`,
       rounds: refs(opRows.filter((l) => l.player === player)),
       history: track(opRows.filter((l) => l.player === player).map(key), opKeys),
     })
   }
   const total = op.buckets.reduce((a, b) => a + b, 0)
   const zone = op.zones[0]
-  if (zone && total >= MIN_N && zone.hits >= 3) {
+  // A spot with fewer than a quarter of the hits is no habit; the Operator profile still lists it.
+  if (zone && total >= MIN_N && zone.hits >= 3 && zone.hits / total >= 0.25) {
     const tally = { k: zone.hits, n: total }
     const peak = zone.buckets.indexOf(Math.max(...zone.buckets))
     out.push({
@@ -414,7 +445,20 @@ function operatorInsights(
   return out
 }
 
-function utilityInsights(utility: UtilityBrief[], histories: Map<string, History>): Insight[] {
+/** How often the other teams on this map and side cast an ability from a zone, over their rounds with the agent. */
+function utilityBaseline(db: Database.Database, team: string, map: string, side: BriefSide, since: string, lowRate: boolean) {
+  const others = `FROM rounds r JOIN series_info s USING (series) WHERE r.map = @map AND r.team <> @team AND s.date >= @since
+    AND (@side = 'all' OR r.side = @side) AND (@lowRate = 1 OR s.low_rate = 0)`
+  const same = 'x.series = r.series AND x.game = r.game AND x.round = r.round AND x.team = r.team AND x.agent = @agent'
+  const query = db.prepare(`
+    SELECT COUNT(*) AS n, COALESCE(SUM(EXISTS (SELECT 1 FROM casts x WHERE ${same} AND x.ability = @ability AND x.zone = @zone)), 0) AS k
+    ${others} AND EXISTS (SELECT 1 FROM loadouts x WHERE ${same})
+  `)
+  return (u: UtilityBrief, zone: string) =>
+    query.get({ map, team, side, since, lowRate: Number(lowRate), agent: u.agent, ability: u.ability, zone }) as Tally
+}
+
+function utilityInsights(utility: UtilityBrief[], histories: Map<string, History>, baselineOf: (u: UtilityBrief, zone: string) => Tally): Insight[] {
   return utility
     .filter((u) => u.category === 'placeable' && u.agentRounds >= MIN_N && u.zones.length > 0)
     .map((u) => ({ u, z: u.zones[0] }))
@@ -423,9 +467,13 @@ function utilityInsights(utility: UtilityBrief[], histories: Map<string, History
     .slice(0, 3)
     .map(({ u, z }) => {
       const tally = { k: z.rounds, n: u.agentRounds }
+      const baseline = baselineOf(u, z.zone)
+      const usual = baseline.n >= MIN_N ? ` Other teams here: ${percent(baseline)}.` : ''
       return {
-        id: utilityId(u), topic: 'utility' as const, tally, unit: `rounds with ${title(u.agent)}`,
-        text: `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone} in ${percent(tally)} of rounds they play ${title(u.agent)}.`,
+        id: utilityId(u), baseline,
+        // A device set up from spawn does not tell where it ended up, so it cannot lead the page.
+        claim: /spawn/i.test(z.zone) ? undefined : `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone}`, topic: 'utility' as const, tally, unit: `rounds with ${title(u.agent)}`,
+        text: `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone} in ${percent(tally)} of rounds they play ${title(u.agent)}.${usual}`,
         rounds: z.refs, history: histories.get(utilityId(u))!,
       }
     })
@@ -442,6 +490,7 @@ function siteInsights(sites: Brief['sites'], side: BriefSide, plants: { series: 
     text: side === 'attacker'
       ? `When they plant, it is ${top.site} ${percent(tally)} of the time; they win ${top.won} of those ${top.plants} rounds.`
       : `Opponents plant ${top.site} most (${percent(tally)}); this team still wins ${top.won} of those ${top.plants} rounds.`,
+    claim: side === 'attacker' ? `When they plant, it is ${top.site}` : undefined,
     rounds: refs(here.filter((p) => p.site === top.site)),
     history: track(here.filter((p) => p.site === top.site).map(key), here.map(key)),
   }]
@@ -462,12 +511,16 @@ function economyInsights(all: RoundRow[], refs: Refs, track: Track): Insight[] {
   return [{
     id: 'after-pistol', topic: 'economy', tally, unit: 'lost pistols, all maps',
     text: `After losing a pistol they ${verb} ${percent(tally)} of the time and win ${rows.filter((r) => r.won).length} of those ${rows.length} rounds.`,
+    claim: `After losing a pistol they ${verb}`,
     rounds: refs(rows), history: track(rows.map(key), second.map(key)),
   }]
 }
 
 // Suggested responses. Each one restates an observed number; the action is a suggestion for the
-// coach, not an outcome the data proves.
+// coach, not an outcome the data proves. One whose habit the last 90 days no longer show is left out.
+const stillHolds = (h: History, test: (share: number) => boolean) =>
+  h.trend !== 'absent' && (h.recent === null || h.recent.n < MIN_N || test(rate(h.recent)))
+
 function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites'], side: BriefSide, history: AnswerHistory): Answer[] {
   const out: Answer[] = []
   const { winHolderDiedEarly: early, winOtherwise: rest } = op
@@ -492,24 +545,23 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
   if (total >= MIN_N) {
     const share = op.buckets[0] / total
     const zone = op.zones[0]
-    if (share >= 0.4) out.push({
+    if (share >= 0.4 && stillHolds(opening, (s) => s >= 0.4)) out.push({
       id: 'op-early', n: total, text: `Smoke or flash ${zone.zone} before the first peek, or wait out the opening 20 seconds.`,
       evidence: `${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds; ${zone.zone} is the most common spot (${zone.hits}).`, history: opening,
     })
-    else if (share <= 0.2) out.push({
+    else if (share <= 0.2 && stillHolds(opening, (s) => s <= 0.2)) out.push({
       id: 'op-late', n: total, text: 'Take space early; expect the Operator to matter later in the round.',
       evidence: `Only ${op.buckets[0]} of ${total} Operator hits land in the first 20 seconds.`, history: opening,
     })
   }
-  // The strongest placeable habit of each agent, at most two agents, current ones first. What to do
+  // The strongest current placeable habit of each agent, at most two agents. What to do
   // depends on the side: on defense a device guards a site Cloud9 wants to enter, on attack it
   // watches a route Cloud9 could flank through. With both sides mixed the spot says neither, and a
   // device set up from spawn does not tell where it ended up.
   const traps = new Map<string, UtilityBrief>()
-  const absent = (u: UtilityBrief) => Number(history.utility.get(utilityId(u))!.trend === 'absent')
   for (const u of utility.filter((x) => side !== 'all' && x.category === 'placeable' && x.agentRounds >= MIN_N && x.zones.length > 0 && !/spawn/i.test(x.zones[0].zone))
-    .sort((a, b) => absent(a) - absent(b) || b.zones[0].rounds / b.agentRounds - a.zones[0].rounds / a.agentRounds))
-    if (u.zones[0].rounds / u.agentRounds >= 0.4 && !traps.has(u.agent) && traps.size < 2) traps.set(u.agent, u)
+    .sort((a, b) => b.zones[0].rounds / b.agentRounds - a.zones[0].rounds / a.agentRounds))
+    if (u.zones[0].rounds / u.agentRounds >= 0.4 && stillHolds(history.utility.get(utilityId(u))!, (s) => s >= 0.4) && !traps.has(u.agent) && traps.size < 2) traps.set(u.agent, u)
   const trapText = (u: UtilityBrief) => {
     const [agent, device, zone] = [title(u.agent), title(u.ability), u.zones[0].zone]
     if (!BREAKABLE.has(u.ability)) return side === 'attacker'
@@ -520,14 +572,15 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
       : `When they show ${agent}, find the ${device} around ${zone} with an Initiator's drone. Break it with damage utility and enter, or use the threat to go elsewhere.`
   }
   for (const u of traps.values()) out.push({
-    id: `clear-${u.agent}`, n: u.agentRounds, text: trapText(u),
+    id: `clear-${u.agent}`, habit: utilityId(u), n: u.agentRounds, text: trapText(u),
     history: { ...history.utility.get(utilityId(u))!, unit: `rounds with ${title(u.agent)}` },
     evidence: `${title(u.ability)} is cast from ${u.zones[0].zone} in ${u.zones[0].rounds} of ${u.agentRounds} rounds with ${title(u.agent)}.`,
   })
   const [full, cheap] = [['Full'], ['Eco', 'Force', 'Half']].map((names) => op.byBuy.filter((b) => names.includes(b.buy))
     .reduce((t, b) => ({ k: t.k + b.presence.k, n: t.n + b.presence.n }), { k: 0, n: 0 }))
-  if (full.n >= MIN_N && cheap.n >= MIN_N && full.k / full.n >= 0.25 && full.k / full.n - cheap.k / cheap.n >= MIN_GAP) out.push({
-    id: 'op-buy', n: full.n + cheap.n,
+  if (full.n >= MIN_N && cheap.n >= MIN_N && full.k / full.n >= 0.25 && full.k / full.n - cheap.k / cheap.n >= MIN_GAP
+    && stillHolds(history.fullBuyOperator, (s) => s >= 0.25)) out.push({
+    id: 'op-buy', habit: 'op-presence', n: full.n + cheap.n,
     text: `On their full buys, spend utility on the Operator: smoke its view to make it move, bait the first shot, then flash and swing with two or more.${side === 'defender' ? ' Or attack the site it is not on.' : ''}`,
     evidence: `They hold an Operator in ${full.k}/${full.n} (${percent(full)}) full-buy rounds and ${cheap.k}/${cheap.n} (${percent(cheap)}) eco, force and half-buy rounds.`,
     history: { ...history.fullBuyOperator, unit: 'full-buy rounds' },
@@ -539,5 +592,5 @@ function answers(op: OperatorBrief, utility: UtilityBrief[], sites: Brief['sites
       evidence: `They win ${weak[0].won}/${weak[0].plants} rounds after a plant on ${weak[0].site}, against ${weak.slice(1).map((s) => `${s.won}/${s.plants} on ${s.site}`).join(' and ')}.`,
     })
   }
-  return out.sort(currentFirst)
+  return out
 }

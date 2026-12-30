@@ -1,19 +1,18 @@
-import { useContext, useMemo, useState } from 'react'
-import type { Brief, BriefSide, History, Insight, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
+import { useContext, useMemo, useState, type ReactNode } from 'react'
+import type { Answer, Brief, BriefSide, History, Insight, Lead, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
 import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
 import { useFetch } from '../../hooks/useFetch'
 import { ErrorMessage, Loading, NoData } from '../Status'
 import { mapName } from './labels'
 import { MapHeatmap } from './MapHeatmap'
-import { UtilityByBuyPanel } from './ScoutPanels'
 import { LOW_SAMPLE, SharedPickContext, defaultPick, type ScoutingOptions, type SharedPick } from './scout/model'
 import { OperatorMap } from './scout/OperatorMap'
 import { Legend, LowTag, Stack } from './scout/shared'
 import { Card, Chips } from './ui'
 
-// The one-page Match brief (VAL-16): pick the next opponent and read what they repeat, how often,
-// and which rounds to open in the VOD. The same page works on Cloud9 for self-scouting.
+// The one-page Match brief (VAL-16): pick the next opponent and read the one habit to prepare for,
+// how to answer it, and which rounds to open in the VOD. Everything else is folded below it. The same page works on Cloud9 for self-scouting.
 
 const SIDES = ['defender', 'attacker', 'all'] as const
 const SIDE_LABEL: Record<BriefSide, string> = { defender: 'Defense', attacker: 'Attack', all: 'Both sides' }
@@ -92,26 +91,30 @@ function BriefPage({ options }: { options: ScoutingOptions }) {
             {group('All other teams', others)}
           </select>
         </label>
+        <label className="scout-field">
+          <span>Map</span>
+          <select value={pick.map} onChange={(e) => choose({ ...pick, map: e.target.value, side })}>
+            {maps.map((m) => <option key={m.map} value={m.map}>{mapName(m.map)} ({m.rounds} rounds)</option>)}
+          </select>
+        </label>
         <div className="scout-field">
           <span>Side they play</span>
           <Chips items={SIDES} value={side} onChange={(s) => choose({ ...pick, side: s })} labelOf={(s) => SIDE_LABEL[s]} />
         </div>
-        <div className="scout-field">
-          <span>Period</span>
-          <Chips items={PERIODS} value={period} onChange={setPeriod} labelOf={(p) => PERIOD_LABEL[p]} />
-        </div>
-        <button className="chip print-button" onClick={() => window.print()}>Print / save PDF</button>
-        <div className="scout-field map-field">
-          <span>Map (rounds)</span>
-          <Chips items={maps.map((m) => m.map)} value={pick.map} onChange={(map) => choose({ ...pick, map, side })}
-            labelOf={(m) => `${mapName(m)} · ${maps.find((x) => x.map === m)!.rounds}`} />
-        </div>
+        <details className="brief-options">
+          <summary>{PERIOD_LABEL[period]} · print</summary>
+          <div>
+            <Chips items={PERIODS} value={period} onChange={setPeriod} labelOf={(p) => PERIOD_LABEL[p]} />
+            <button className="chip" onClick={() => window.print()}>Print / save PDF</button>
+          </div>
+          <p className="hint">The PDF holds the habit at the top and every section you have open.</p>
+          <p className="hint">
+            Team and map round counts show all-date coverage. {options.last90Since && options.latestMatchDate
+              ? `Last 90 days includes matches from ${options.last90Since} through ${options.latestMatchDate}, anchored to the newest database date.`
+              : 'Last 90 days is unavailable because scouting data has no usable newest match date.'}
+          </p>
+        </details>
       </div>
-      <p className="hint">
-        Team and map round counts show all-date coverage. {options.last90Since && options.latestMatchDate
-          ? `Last 90 days includes matches from ${options.last90Since} through ${options.latestMatchDate}, anchored to the newest database date.`
-          : 'Last 90 days is unavailable because scouting data has no usable newest match date.'}
-      </p>
       {periodUnavailable
         ? <p className="status">Last 90 days is unavailable because no usable newest match date is available. Choose All dates or 2026 only.</p>
         : <BriefBody key={query} query={query} self={Boolean(team.cloud9)} period={period} onLowRate={setLowRate} />}
@@ -126,7 +129,10 @@ function BriefBody({ query, self, period, onLowRate }: { query: string; self: bo
   if (state.status === 'error') return <ErrorMessage error={state.error} />
   const brief = state.data
   const { sample } = brief
-  const buySide = brief.side === 'attacker' ? 'attack' : brief.side === 'defender' ? 'defense' : undefined
+  const lead = brief.lead && brief.insights.find((i) => i.id === brief.lead!.insight)
+  const leadAnswer = brief.answers.find((a) => a.id === brief.lead?.answer)
+  const insights = brief.insights.filter((i) => i !== lead)
+  const answers = brief.answers.filter((a) => a !== leadAnswer)
   if (sample.rounds === 0) return <p className="status">
     No rounds found for {brief.team.name} on {mapName(brief.map)} ({SIDE_LABEL[brief.side]}, {PERIOD_LABEL[period]}). Change the team, map, side or period filters and try again.
   </p>
@@ -141,6 +147,37 @@ function BriefBody({ query, self, period, onLowRate }: { query: string; self: bo
         {period !== 'last90' && sample.recentRounds === 0 && (
           <p className="hint">No rounds here in the last 90 days of data. The newest is from {sample.to}, so check that the roster is still the same.</p>
         )}
+      </header>
+
+      {lead && brief.lead
+        ? <LeadHabit lead={brief.lead} insight={lead} answer={leadAnswer} self={self} period={period} />
+        : <p className="hint">{brief.insights.length === 0
+          ? `No tendency reaches ${LOW_SAMPLE} observations here. Try another map, both sides or all dates.`
+          : 'No single habit stands out here. The counts are below.'}</p>}
+
+      {insights.length > 0 && (
+        <More title={self ? 'What else opponents can read about us' : lead ? 'Other habits' : 'Habits'} count={insights.length}>
+          <ul className="insights">{insights.map((i) => <InsightCard key={i.id} insight={i} />)}</ul>
+        </More>
+      )}
+
+      {answers.length > 0 && (
+        <More title={self ? 'What else to vary' : leadAnswer ? 'Other responses' : 'Possible responses'} count={answers.length}>
+          <section className="answers">
+          <p>{ANSWER_NOTE}</p>
+          <ol>
+            {answers.map((a) => (
+              <li key={a.id}><b>{answerText(a, self)}</b><p>{a.evidence} <span className="n-pill">n = {a.n}</span></p>{a.history && <Recency history={a.history} unit={a.history.unit} />}</li>
+            ))}
+          </ol>
+          </section>
+        </More>
+      )}
+
+      <More title="Operator"><OperatorSection brief={brief} /></More>
+      <More title="Utility"><UtilitySection brief={brief} /></More>
+      <More title="Results by buy and spike sites"><RoundsSection brief={brief} /></More>
+      <More title="Method and data limits">
         {sample.lowRateRounds > 0 && <>
           <p className="hint">
             {sample.lowRateRounds} of {sample.rounds} rounds come from feeds sampled once per second. {sample.includesLowRate
@@ -152,42 +189,61 @@ function BriefBody({ query, self, period, onLowRate }: { query: string; self: bo
             Use them for positions and timing
           </label>
         </>}
-      </header>
-
-      <section>
-        <h4 className="brief-title">{self ? 'What opponents can read about us' : 'What they repeat'}</h4>
-        {brief.insights.length === 0
-          ? <p className="hint">No tendency reaches {LOW_SAMPLE} observations here. Try another map, both sides or all dates.</p>
-          : <ul className="insights">{brief.insights.map((i) => <InsightCard key={i.id} insight={i} />)}</ul>}
-      </section>
-
-      {brief.answers.length > 0 && (
-        <section className="answers">
-          <h4 className="brief-title">{self ? 'What to vary' : 'How Cloud9 could respond'} <small>Suggestions for the coach. The evidence is observed; the outcome is not guaranteed.</small></h4>
-          <ol>
-            {brief.answers.map((a) => (
-              <li key={a.id}><b>{self ? `Expect opponents to: ${a.text.charAt(0).toLowerCase()}${a.text.slice(1)}` : a.text}</b><p>{a.evidence} <span className="n-pill">n = {a.n}</span></p>{a.history && <Recency history={a.history} unit={a.history.unit} />}</li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <OperatorSection brief={brief} />
-      <UtilitySection brief={brief} />
-      <RoundsSection brief={brief} />
-
-      <section className="buy-section">
-        <header>
-          <h3>Utility and tactics by buy type</h3>
-          <p>Plant patterns per economic state, with the observed values behind each tag. All dates.</p>
-        </header>
-        <UtilityByBuyPanel key={`${brief.team.name}|${brief.map}|${buySide}`} preferred={{ team: brief.team.name, map: brief.map, side: buySide }} />
-      </section>
-      <p className="hint">
-        Method: positions are where the player stood, named by the nearest map callout; abilities can land elsewhere. Operator hits and kills use the weapon recorded in the GRID feed.
-        A tendency is written only from {LOW_SAMPLE} or more observations. Rounds the feed cannot confirm are left out.
-      </p>
+        <p className="hint">
+          The habit at the top is picked from those with {LOW_SAMPLE} or more recent chances to show: first the ones that differ most from other teams, then the ones with a response.
+          Responses whose habit no longer shows in the last 90 days are left out.
+        </p>
+        <p className="hint">
+          Positions are where the player stood, named by the nearest map callout; abilities can land elsewhere. Operator hits and kills use the weapon recorded in the GRID feed.
+          A tendency is written only from {LOW_SAMPLE} or more observations. Rounds the feed cannot confirm are left out.
+        </p>
+      </More>
     </>
+  )
+}
+
+const ANSWER_NOTE = 'A suggestion for the coach. The evidence is observed; the outcome is not guaranteed.'
+const answerText = ({ text }: Answer, self: boolean) =>
+  self ? `Expect opponents to: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text
+
+function More({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
+  return <details className="more"><summary>{title}{count !== undefined && <span> {count}</span>}</summary>{children}</details>
+}
+
+// The answer the page opens on: one habit, whether it is current, and what to do about it.
+function LeadHabit({ lead, insight, answer, self, period }: { lead: Lead; insight: Insight; answer?: Answer; self: boolean; period: Period }) {
+  const { tally, status } = lead
+  const { recent, lastSeen } = insight.history
+  const current = status === 'current'
+  return (
+    <section className={`lead-habit ${status}`}>
+      <div>
+      <p className="lead-label">{current ? (self ? 'Opponents can read this now' : 'They still do this') : 'Old habit: check it before you use it'}</p>
+      <h4>{insight.claim}</h4>
+      <div className="lead-figure">
+        <b>{share(tally)}</b>
+        <p>
+          <strong>{tally.k} of {tally.n} {insight.unit}{current && ' in the last 90 days'}</strong>
+          {current && period !== 'last90' && <span>{PERIOD_LABEL[period]}: {share(insight.tally)} ({insight.tally.k}/{insight.tally.n})</span>}
+          {!current && <span>{recent?.n ? `Only ${recent.n} recent chances to show it (${recent.k}/${recent.n})` : 'No recent rounds to compare'}. Last seen {lastSeen}</span>}
+          {insight.baseline && insight.baseline.n >= LOW_SAMPLE && <span>Other teams: {share(insight.baseline)} ({insight.baseline.k}/{insight.baseline.n})</span>}
+        </p>
+      </div>
+      {answer && (
+        <div className="lead-answer">
+          <h5>{self ? 'What to vary' : 'How Cloud9 could respond'}</h5>
+          <p>{answerText(answer, self)}</p>
+          <small>{ANSWER_NOTE}</small>
+        </div>
+      )}
+      </div>
+      {insight.rounds.length > 0 && (
+        <div className="lead-rounds">
+          <h5>Rounds to watch{insight.tally.k > insight.rounds.length && ' (most recent)'}</h5>
+          <RoundList refs={insight.rounds} />
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -221,17 +277,21 @@ function Rounds({ refs, total }: { refs: RoundRef[]; total?: number }) {
   return (
     <details className="evidence">
       <summary>Rounds to watch ({refs.length}{total && total > refs.length ? ' most recent' : ''})</summary>
-      <ul className="round-refs">
-        {refs.map((r) => (
-          <li key={`${r.date}${r.opponent}${r.map}${r.round}`}>
-            <b>Round {r.round}</b> vs {r.opponent}, {mapName(r.map)} <span className={r.won ? 'won' : 'lost'}>{r.won ? 'won' : 'lost'}</span>
-            <small>{r.date} · {r.event}</small>
-          </li>
-        ))}
-      </ul>
+      <RoundList refs={refs} />
     </details>
   )
 }
+
+const RoundList = ({ refs }: { refs: RoundRef[] }) => (
+  <ul className="round-refs">
+    {refs.map((r) => (
+      <li key={`${r.date}${r.opponent}${r.map}${r.round}`}>
+        <b>Round {r.round}</b> vs {r.opponent}, {mapName(r.map)} <span className={r.won ? 'won' : 'lost'}>{r.won ? 'won' : 'lost'}</span>
+        <small>{r.date} · {r.event}</small>
+      </li>
+    ))}
+  </ul>
+)
 
 function OperatorSection({ brief }: { brief: Brief }) {
   const op = brief.operator
