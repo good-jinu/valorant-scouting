@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3'
 import type {
-  Answer, Brief, BriefSide, History, HitPoint, Insight, Lead, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
+  Answer, Brief, BriefSide, HabitSpot, History, HitPoint, Insight, Lead, OperatorBrief, RoundRef, Tally, UtilityBrief, UtilityCategory,
 } from '../src/api/brief-types.ts'
 
 // The one-page Match brief: what an opponent repeats on one map and side, how often, and the
@@ -162,7 +162,7 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
   const track = historyIn(selected), trackPosition = historyIn(positioned)
 
   const { operator, hits } = operatorBrief(db, team, map, side, since, selected, inSelection, inPosition, loadouts, refs)
-  const { utility, histories } = utilityBrief(db, team, map, positioned, inPosition, loadouts, refs, trackPosition)
+  const { utility, histories, spots } = utilityBrief(db, team, map, positioned, inPosition, loadouts, refs, trackPosition)
 
   const economy = ['Pistol', 'Bonus', 'Eco', 'Force', 'Half', 'Full', 'Overtime'].map((buy) => {
     const rows = selected.filter((r) => r.buy === buy)
@@ -182,7 +182,7 @@ export function matchBrief(db: Database.Database, team: string, map: string, sid
 
   const insights = [
     ...operatorInsights(operator, hits, map, side, selected, loadouts, refs, track, trackPosition),
-    ...utilityInsights(utility, histories, utilityBaseline(db, team, map, side, since, includeLowRate)),
+    ...utilityInsights(utility, histories, spots, utilityBaseline(db, team, map, side, since, includeLowRate)),
     ...siteInsights(sites, side, plants, refs, trackPosition),
     ...economyInsights(all, refs, historyIn(all)),
   ].sort(currentFirst)
@@ -328,7 +328,9 @@ function operatorBrief(
 function utilityBrief(
   db: Database.Database, team: string, map: string, positioned: RoundRow[], inPosition: Map<string, RoundRow>,
   loadouts: LoadoutRow[], refs: Refs, track: Track,
-): { utility: UtilityBrief[]; histories: Map<string, History> } {
+): { utility: UtilityBrief[]; histories: Map<string, History>; spots: Map<string, HabitSpot> } {
+  // Per ability, where its most used spot is.
+  const spots = new Map<string, HabitSpot>()
   // Per ability, how current its most used spot is.
   const histories = new Map<string, History>()
   const agentRounds = new Map<string, Set<string>>()
@@ -337,7 +339,7 @@ function utilityBrief(
     if (!agentRounds.has(l.agent)) agentRounds.set(l.agent, new Set())
     agentRounds.get(l.agent)!.add(key(l))
   }
-  if (positioned.length === 0) return { utility: [], histories }
+  if (positioned.length === 0) return { utility: [], histories, spots }
   const casts = (db.prepare(`
     SELECT c.series, c.game, c.round, c.player, c.agent, c.ability, c.x, c.y, c.zone
     FROM rounds r JOIN casts c USING (series, game, round, team) WHERE r.team = ? AND r.map = ?
@@ -352,6 +354,15 @@ function utilityBrief(
     const perRound = [...new Map(rows.map((c) => [`${key(c)}|${c.zone}`, c])).values()]
     const [topZone] = counts(perRound, (c) => c.zone)[0]
     histories.set(utilityId(rows[0]), track(perRound.filter((c) => c.zone === topZone).map(key), [...(agentRounds.get(rows[0].agent) ?? [])]))
+    const bySide = (['attacker', 'defender'] as const).flatMap((side) => {
+      const here = rows.filter((c) => c.zone === topZone && inPosition.get(key(c))!.side === side)
+      if (here.length === 0) return []
+      const { x, y } = middle(here)
+      return [{ side, x, y, rounds: new Set(here.map(key)).size }]
+    }).sort((a, b) => b.rounds - a.rounds)
+    spots.set(utilityId(rows[0]), {
+      agent: rows[0].agent, ability: rows[0].ability, zone: topZone, at: bySide.map(({ side, x, y }) => ({ side, x, y })),
+    })
     return {
       ability: rows[0].ability, category: UTILITY[rows[0].ability], agent: rows[0].agent,
       agentRounds: agentRounds.get(rows[0].agent)?.size ?? 0, casts: rows.length,
@@ -363,8 +374,16 @@ function utilityBrief(
     }
   }).filter((u) => u.agentRounds > 0).sort((a, b) =>
     CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || b.agentRounds - a.agentRounds || b.casts - a.casts)
-  return { utility, histories }
+  return { utility, histories, spots }
 }
+/** The cast closest to the middle of a group, so a marker never lands between two real places. */
+export function middle<T extends { x: number; y: number }>(casts: T[]): T {
+  const median = (v: number[]) => v.sort((a, b) => a - b)[v.length >> 1]
+  const mx = median(casts.map((c) => c.x)), my = median(casts.map((c) => c.y))
+  const far = (c: T) => (c.x - mx) ** 2 + (c.y - my) ** 2
+  return casts.reduce((a, b) => (far(b) < far(a) ? b : a))
+}
+
 const utilityId = (u: { agent: string; ability: string }) => `util-${u.agent}-${u.ability}`
 
 const sideText = (side: BriefSide) => (side === 'attacker' ? 'on attack' : side === 'defender' ? 'on defense' : 'on both sides')
@@ -458,7 +477,7 @@ function utilityBaseline(db: Database.Database, team: string, map: string, side:
     query.get({ map, team, side, since, lowRate: Number(lowRate), agent: u.agent, ability: u.ability, zone }) as Tally
 }
 
-function utilityInsights(utility: UtilityBrief[], histories: Map<string, History>, baselineOf: (u: UtilityBrief, zone: string) => Tally): Insight[] {
+function utilityInsights(utility: UtilityBrief[], histories: Map<string, History>, spots: Map<string, HabitSpot>, baselineOf: (u: UtilityBrief, zone: string) => Tally): Insight[] {
   return utility
     .filter((u) => u.category === 'placeable' && u.agentRounds >= MIN_N && u.zones.length > 0)
     .map((u) => ({ u, z: u.zones[0] }))
@@ -474,7 +493,7 @@ function utilityInsights(utility: UtilityBrief[], histories: Map<string, History
         // A device set up from spawn does not tell where it ended up, so it cannot lead the page.
         claim: /spawn/i.test(z.zone) ? undefined : `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone}`, topic: 'utility' as const, tally, unit: `rounds with ${title(u.agent)}`,
         text: `${title(u.agent)}'s ${title(u.ability)} is cast from ${z.zone} in ${percent(tally)} of rounds they play ${title(u.agent)}.${usual}`,
-        rounds: z.refs, history: histories.get(utilityId(u))!,
+        rounds: z.refs, history: histories.get(utilityId(u))!, spot: spots.get(utilityId(u)),
       }
     })
 }

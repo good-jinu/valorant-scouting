@@ -4,6 +4,7 @@ import path from 'node:path'
 import { Hono } from 'hono'
 import type { BriefSide } from '../src/api/brief-types.ts'
 import { hasBriefData, matchBrief } from './brief.ts'
+import { teamSetup } from './setup.ts'
 
 const sides: readonly BriefSide[] = ['all', 'attacker', 'defender']
 const NO_DATA = { code: 'no_data', error: 'Scouting data not found. Run pipeline/ingest.py and pipeline/details.py first; see pipeline/README.md.' }
@@ -59,14 +60,30 @@ scouting.get('/api/scouting/options', (c) => {
   try { return c.json(cached(db, 'options', () => scoutingOptions(db))) } finally { db.close() }
 })
 
+const SINCE = /^(\d{4}-\d{2}-\d{2})?$/
+const lowRateOf = (v = '') => ({ 0: false, 1: true } as Record<string, boolean>)[v] ?? 'auto'
+
+scouting.get('/api/scouting/setup', (c) => {
+  const team = c.req.query('team')?.trim()
+  const map = c.req.query('map')?.trim()
+  const since = c.req.query('since') ?? ''
+  if (!team || !map || !SINCE.test(since)) return c.json({ error: 'team, map and an optional YYYY-MM-DD since are required' }, 400)
+  const lowRate = lowRateOf(c.req.query('lowRate'))
+  const db = openScoutingDb()
+  if (!db) return c.json(NO_DATA, 503)
+  try {
+    return c.json(cached(db, ['setup', team, map, since, lowRate].join('|'), () => teamSetup(db, team, map, lowRate, since)))
+  } finally { db.close() }
+})
+
 scouting.get('/api/scouting/brief', (c) => {
   const team = c.req.query('team')?.trim()
   const map = c.req.query('map')?.trim()
   const side = c.req.query('side') ?? 'defender'
   const since = c.req.query('since') ?? ''
-  if (!team || !map || !sides.includes(side as BriefSide) || !/^(\d{4}-\d{2}-\d{2})?$/.test(since))
+  if (!team || !map || !sides.includes(side as BriefSide) || !SINCE.test(since))
     return c.json({ error: 'team, map, a valid side and an optional YYYY-MM-DD since are required' }, 400)
-  const lowRate = ({ 0: false, 1: true } as Record<string, boolean>)[c.req.query('lowRate') ?? ''] ?? 'auto'
+  const lowRate = lowRateOf(c.req.query('lowRate'))
   const db = openScoutingDb()
   if (!db) return c.json(NO_DATA, 503)
   try {

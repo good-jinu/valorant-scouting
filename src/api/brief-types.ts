@@ -32,6 +32,14 @@ export interface Insight {
   unit: string
   rounds: RoundRef[]
   history: History
+  /** Where on the map it happens. Only utility habits have one place. */
+  spot?: HabitSpot
+}
+
+export interface HabitSpot {
+  agent: string; ability: string; zone: string
+  /** A real cast in the middle of the group, per side it is cast on, most rounds first. */
+  at: { side: 'attacker' | 'defender'; x: number; y: number }[]
 }
 
 /** The one habit the page opens on. */
@@ -108,3 +116,32 @@ export interface Brief {
   economy: { buy: string; rounds: number; won: number }[]
   sites: { site: string; plants: number; won: number }[]
 }
+
+/** One place an agent repeatedly casts one ability from. */
+export interface SetupSpot {
+  agent: string; ability: string; zone: string
+  /** Rounds with a cast from here, over rounds with the agent. */
+  tally: Tally
+  /** A real cast in the middle of the group, in 0-1 minimap ratios. */
+  x: number; y: number
+  refs: RoundRef[]
+}
+
+/** Where a team casts from on one side of a map. */
+export interface SetupSide {
+  /** `current`: the last 90 days. `old`: too few rounds there, so the whole period. Null without rounds. */
+  status: 'current' | 'old' | null
+  rounds: number
+  /** Rounds of the same period left out because the feed is sampled at 1 Hz. */
+  leftOut: number
+  from: string; to: string
+  /** Most played first. */
+  agents: { agent: string; rounds: number }[]
+  /** Agents of the whole period that the last 90 days no longer show. */
+  dropped: string[]
+  spots: SetupSpot[]
+  casts: { agent: string; x: number; y: number }[]
+}
+
+/** Shape of GET /api/scouting/setup. */
+export interface Setup { attacker: SetupSide; defender: SetupSide }

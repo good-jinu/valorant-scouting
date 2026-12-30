@@ -62,6 +62,9 @@ test('the brief counts rounds, not casts, and keeps 1 Hz series out of positions
     assert.equal(brief.utility[0].casts, 18)
     assert.equal(brief.utility[0].zones[0].rounds, 9)
     assert.equal(brief.utility[0].agentRounds, 12)
+    // The habit carries its place, for the maps above it.
+    assert.deepEqual(brief.insights.find((i) => i.id === 'util-cypher-trapwire')?.spot,
+      { agent: 'cypher', ability: 'trapwire', zone: 'A Main', at: [{ side: 'defender', x: 0.1, y: 0.2 }] })
     assert.equal(matchBrief(db, 'a', 'lotus', 'defender', true).sample.positionRounds, 16)
     assert.equal(matchBrief(db, 'a', 'lotus', 'defender', false, '2026-01-01').sample.rounds, 12)
   } finally { db.close() }

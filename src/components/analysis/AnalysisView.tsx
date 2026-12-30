@@ -69,7 +69,7 @@ export function AnalysisView() {
         <div>
           <h2>{section === 'scouting' ? 'Match brief' : 'Cloud9 VALORANT analysis'}</h2>
           <p>
-            {section === 'scouting' ? 'The habit to prepare for first, and how to answer it'
+            {section === 'scouting' ? 'Their usual setup on both sides, and what to prepare for first'
               : SCOUT_SECTIONS.includes(section) ? 'How a team buys and plays in each economic state, per map and side'
               : meta.status === 'success'
               ? `${meta.data.games.toLocaleString()} games · ${meta.data.rounds.toLocaleString()} rounds · ${meta.data.positions.toLocaleString()} position events`

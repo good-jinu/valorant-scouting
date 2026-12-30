@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Answer, Brief, BriefSide, History, Insight, Lead, RoundRef, Tally, UtilityCategory } from '../../api/brief-types'
 import { fetchApiJson } from '../../api/errors'
 import { fetchMaps } from '../../api/valorant'
@@ -8,11 +8,13 @@ import { mapName } from './labels'
 import { MapHeatmap } from './MapHeatmap'
 import { LOW_SAMPLE, SharedPickContext, defaultPick, type ScoutingOptions, type SharedPick } from './scout/model'
 import { OperatorMap } from './scout/OperatorMap'
-import { Legend, LowTag, Stack } from './scout/shared'
+import { SetupMaps, type LeadSpot } from './scout/SetupMaps'
+import { Legend, LowTag, RoundList, Stack } from './scout/shared'
 import { Card, Chips } from './ui'
 
-// The one-page Match brief (VAL-16): pick the next opponent and read the one habit to prepare for,
-// how to answer it, and which rounds to open in the VOD. Everything else is folded below it. The same page works on Cloud9 for self-scouting.
+// The one-page Match brief (VAL-16): pick the next opponent and see their usual setup on both sides of
+// the map, then the one habit to prepare for, how to answer it, and which rounds to open in the VOD.
+// Everything else is folded below. The same page works on Cloud9 for self-scouting.
 
 const SIDES = ['defender', 'attacker', 'all'] as const
 const SIDE_LABEL: Record<BriefSide, string> = { defender: 'Defense', attacker: 'Attack', all: 'Both sides' }
@@ -60,6 +62,7 @@ function BriefPage({ options }: { options: ScoutingOptions }) {
   const [period, setPeriod] = useState<Period>('all')
   // Null lets the server decide: 1 Hz rounds fill in only where full-rate ones are too few.
   const [lowRate, setLowRate] = useState<boolean | null>(null)
+  const [leadSpot, setLeadSpot] = useState<LeadSpot | null>(null)
   const maps = options.coverage.filter((c) => c.team === pick.team)
   const team = options.teams.find((t) => t.id === pick.team)!
   const choose = (next: { team: string; map: string; side: BriefSide }) => {
@@ -75,10 +78,13 @@ function BriefPage({ options }: { options: ScoutingOptions }) {
   )
   const since = period === '2026' ? '2026-01-01' : period === 'last90' && options.latestMatchDate ? options.last90Since : null
   const periodUnavailable = period === 'last90' && (!options.latestMatchDate || !since)
-  const params = new URLSearchParams({ team: pick.team, map: pick.map, side })
+  const params = new URLSearchParams({ team: pick.team, map: pick.map })
   if (lowRate !== null) params.set('lowRate', lowRate ? '1' : '0')
   if (since) params.set('since', since)
+  const setupQuery = params.toString()
+  params.set('side', side)
   const query = params.toString()
+  const self = Boolean(team.cloud9)
 
   return (
     <div className="analysis brief">
@@ -97,10 +103,6 @@ function BriefPage({ options }: { options: ScoutingOptions }) {
             {maps.map((m) => <option key={m.map} value={m.map}>{mapName(m.map)} ({m.rounds} rounds)</option>)}
           </select>
         </label>
-        <div className="scout-field">
-          <span>Side they play</span>
-          <Chips items={SIDES} value={side} onChange={(s) => choose({ ...pick, side: s })} labelOf={(s) => SIDE_LABEL[s]} />
-        </div>
         <details className="brief-options">
           <summary>{PERIOD_LABEL[period]} · print</summary>
           <div>
@@ -117,14 +119,35 @@ function BriefPage({ options }: { options: ScoutingOptions }) {
       </div>
       {periodUnavailable
         ? <p className="status">Last 90 days is unavailable because no usable newest match date is available. Choose All dates or 2026 only.</p>
-        : <BriefBody key={query} query={query} self={Boolean(team.cloud9)} period={period} onLowRate={setLowRate} />}
+        : <>
+          <h3 className="brief-title print-only">{self ? 'Self-scout: ' : ''}{team.name} <span>{mapName(pick.map)}</span></h3>
+          <SetupMaps key={setupQuery} query={setupQuery} map={pick.map} self={self} lead={leadSpot} />
+          <div className="brief-side">
+            <h3>{self ? 'What to hide first' : 'What to prepare for first'}</h3>
+            <div className="no-print"><Chips items={SIDES} value={side} onChange={(s) => choose({ ...pick, side: s })} labelOf={(s) => SIDE_LABEL[s]} /></div>
+          </div>
+          <BriefBody key={query} query={query} self={self} period={period} onLowRate={setLowRate} onLead={setLeadSpot} />
+        </>}
     </div>
   )
 }
 
-function BriefBody({ query, self, period, onLowRate }: { query: string; self: boolean; period: Period; onLowRate: (include: boolean) => void }) {
+// What the maps need to mark the leading habit. Null when that habit has no single place.
+function leadSpotOf(brief: Brief): LeadSpot | null {
+  const insight = brief.lead && brief.insights.find((i) => i.id === brief.lead!.insight)
+  if (!brief.lead || !insight?.spot) return null
+  return { ...insight.spot, side: brief.side, tally: brief.lead.tally, old: brief.lead.status === 'old', refs: insight.rounds }
+}
+
+function BriefBody({ query, self, period, onLowRate, onLead }: {
+  query: string; self: boolean; period: Period; onLowRate: (include: boolean) => void; onLead: (lead: LeadSpot | null) => void
+}) {
   const fetcher = useMemo(() => (signal: AbortSignal) => fetchApiJson<Brief>(`/api/scouting/brief?${query}`, signal), [query])
   const state = useFetch(`brief:${query}`, fetcher)
+  useEffect(() => {
+    onLead(state.status === 'success' ? leadSpotOf(state.data) : null)
+    return () => onLead(null)
+  }, [state, onLead])
   if (state.status === 'loading') return <Loading />
   if (state.status === 'error') return <ErrorMessage error={state.error} />
   const brief = state.data
@@ -139,8 +162,8 @@ function BriefBody({ query, self, period, onLowRate }: { query: string; self: bo
   return (
     <>
       <header className="brief-head">
-        <h3>{self ? 'Self-scout: ' : ''}{brief.team.name} <span>{mapName(brief.map)} · {SIDE_LABEL[brief.side]}</span></h3>
         <p>
+          {SIDE_LABEL[brief.side]}:{' '}
           <span className="n-pill">n = {sample.rounds} rounds</span> {sample.matches} maps played · {sample.from} to {sample.to} · won {sample.won} of {sample.rounds}
           {sample.rounds < LOW_SAMPLE && <LowTag />}
         </p>
@@ -229,6 +252,7 @@ function LeadHabit({ lead, insight, answer, self, period }: { lead: Lead; insigh
           {insight.baseline && insight.baseline.n >= LOW_SAMPLE && <span>Other teams: {share(insight.baseline)} ({insight.baseline.k}/{insight.baseline.n})</span>}
         </p>
       </div>
+      {!insight.spot && <p className="hint">This habit is not tied to one spot, so it is not on the maps.</p>}
       {answer && (
         <div className="lead-answer">
           <h5>{self ? 'What to vary' : 'How Cloud9 could respond'}</h5>
@@ -281,17 +305,6 @@ function Rounds({ refs, total }: { refs: RoundRef[]; total?: number }) {
     </details>
   )
 }
-
-const RoundList = ({ refs }: { refs: RoundRef[] }) => (
-  <ul className="round-refs">
-    {refs.map((r) => (
-      <li key={`${r.date}${r.opponent}${r.map}${r.round}`}>
-        <b>Round {r.round}</b> vs {r.opponent}, {mapName(r.map)} <span className={r.won ? 'won' : 'lost'}>{r.won ? 'won' : 'lost'}</span>
-        <small>{r.date} · {r.event}</small>
-      </li>
-    ))}
-  </ul>
-)
 
 function OperatorSection({ brief }: { brief: Brief }) {
   const op = brief.operator

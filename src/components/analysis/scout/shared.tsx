@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { pct, type ScoutBundleMeta } from '../../../api/analysis'
+import type { RoundRef } from '../../../api/brief-types'
 import { Card, Chips } from '../ui'
 import { mapName } from '../labels'
 import { LOW_SAMPLE, SIDES, isMockMeta, sideLabel, sum, type ScoutSelectionState, type Selection } from './model'
@@ -154,3 +155,14 @@ export function SourceRows<T>({ rows, columns }: { rows: T[]; columns: { label: 
     </details>
   )
 }
+
+export const RoundList = ({ refs }: { refs: RoundRef[] }) => (
+  <ul className="round-refs">
+    {refs.map((r) => (
+      <li key={`${r.date}${r.opponent}${r.map}${r.round}`}>
+        <b>Round {r.round}</b> vs {r.opponent}, {mapName(r.map)} <span className={r.won ? 'won' : 'lost'}>{r.won ? 'won' : 'lost'}</span>
+        <small>{r.date} · {r.event}</small>
+      </li>
+    ))}
+  </ul>
+)

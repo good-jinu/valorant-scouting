@@ -6,6 +6,7 @@ Pick the next opponent and get a one-page **Match brief**: what they repeat on a
 
 ## What a coach gets
 
+- **Their usual setup on two maps.** Attack and defense side by side, with the spots each agent repeatedly casts from and in what share of rounds. When the habit to prepare for first has a spot, it is marked in yellow. Pick an agent to see only that agent, or a pin for the rounds to watch. It uses the last 90 days, or the whole period marked as old when there are fewer than 10 recent rounds.
 - **The habit to prepare for first.** One habit they still show in the last 90 days, how often other teams do the same, a response, and the rounds to watch. Without enough recent rounds it is marked as an old habit.
 - **Other habits.** Folded below, like every section after the first. Each tendency is one sentence with its count: which ability, from which spot, in how many of the rounds they played that agent. Nothing is written from fewer than 10 observations.
 - **Rounds to watch.** Tendencies list the most recent rounds that show them (date, opponent, map, round), so VOD review starts at the right moment.
